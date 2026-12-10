@@ -171,6 +171,10 @@ python test_smoke.py
 - `python test_smoke.py` checks that no personal strings or hardcoded machine paths sit in tracked source files.
 - Read [`SECURITY.md`](SECURITY.md) before reporting vulnerabilities and [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request.
 
+## Contact
+
+If you run into a bug, have a feature idea, or want to contribute something useful, email me at [rachidaitmoussa1999@gmail.com](mailto:rachidaitmoussa1999@gmail.com).
+
 ## License
 
 [MIT](LICENSE)
