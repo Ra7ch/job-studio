@@ -1,0 +1,36 @@
+% Blueprint: moderncv_banking — ModernCV Banking (Navy Accent Header)
+% Executive centered banking-style LaTeX CV blueprint
+\documentclass[a4paper,10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=__MARGIN_IN__in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\definecolor{accentblue}{RGB}{30,58,138}
+\definecolor{mutedslate}{RGB}{75,85,99}
+\pagestyle{empty}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0pt}
+\linespread{__LINESPREAD__}
+
+\titleformat{\section}{
+  \vspace{-3pt}\color{accentblue}\large\bfseries
+}{}{0em}{}[\color{accentblue}\rule{\textwidth}{0.9pt}\vspace{-5pt}]
+
+\begin{document}
+
+\begin{center}
+  {\Huge \bfseries \color{accentblue} __NAME__} \\[3pt]
+  {\normalsize \bfseries __HEADLINE__} \\[3pt]
+  {\footnotesize \color{mutedslate} __CONTACT_LINE__}
+\end{center}
+\vspace{-2pt}
+
+__SECTIONS__
+
+\end{document}

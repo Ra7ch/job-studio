@@ -1,0 +1,33 @@
+% Blueprint: academic_clean — Academic & Research CV (Classic Serif)
+% Scholarly Computer Modern layout suited for research, ML, and systems roles
+\documentclass[a4paper,10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=__MARGIN_IN__in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\definecolor{charcoal}{RGB}{31,41,55}
+\pagestyle{empty}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0pt}
+\linespread{__LINESPREAD__}
+
+\titleformat{\section}{
+  \vspace{-2pt}\normalsize\bfseries\scshape\color{charcoal}
+}{}{0em}{}[\color{charcoal}\rule{\textwidth}{0.5pt}\vspace{-5pt}]
+
+\begin{document}
+
+{\Huge \bfseries __NAME__} \\[3pt]
+{\small \itshape __HEADLINE__} \\[3pt]
+{\footnotesize __CONTACT_LINE__}
+\vspace{3pt}
+
+__SECTIONS__
+
+\end{document}

@@ -1,0 +1,33 @@
+% Blueprint: jakes_resume — Jake's Resume (Minimal Tech 1-Page ATS)
+% Classic single-column software engineering LaTeX blueprint
+\documentclass[letterpaper,10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=__MARGIN_IN__in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\pagestyle{empty}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0pt}
+\linespread{__LINESPREAD__}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large\bfseries
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\begin{document}
+
+\begin{center}
+  {\Huge \scshape __NAME__} \\[3pt]
+  {\small __HEADLINE__} \\[3pt]
+  {\footnotesize __CONTACT_LINE__}
+\end{center}
+
+__SECTIONS__
+
+\end{document}

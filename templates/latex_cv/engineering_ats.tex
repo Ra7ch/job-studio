@@ -1,0 +1,37 @@
+% Blueprint: engineering_ats — Engineering Clean (Sans-Serif ATS)
+% Crisp Helvetica/Sans-style ATS layout with indigo header accent
+\documentclass[a4paper,10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[margin=__MARGIN_IN__in]{geometry}
+\usepackage[explicit]{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\definecolor{indigoink}{RGB}{55,48,163}
+\definecolor{subtleborder}{RGB}{203,213,225}
+\pagestyle{empty}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0pt}
+\linespread{__LINESPREAD__}
+
+\titleformat{\section}{
+  \vspace{-3pt}\small\bfseries
+}{}{0em}{\color{indigoink}\rule{5pt}{5pt}\hspace{6pt}\color{black}\MakeUppercase{#1}}[\color{subtleborder}\titlerule\vspace{-5pt}]
+
+\begin{document}
+
+{\LARGE \bfseries __NAME__} \\[2pt]
+{\small \bfseries \color{indigoink} __HEADLINE__} \\[3pt]
+{\footnotesize __CONTACT_LINE__}
+\vspace{3pt}
+\hrule height 1pt
+\vspace{3pt}
+
+__SECTIONS__
+
+\end{document}

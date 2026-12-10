@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "job-studio"
+version = "0.2.0"
+description = "Cross-platform local-LLM autonomous job search, ATS CV tailoring, humanized outreach drafts, and safe multi-tab form filler."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+  "playwright>=1.45.0",
+  "pypdf>=4.0.0",
+]
+
+[project.scripts]
+job-studio = "run:main"
+local-browser-agent = "run:main"
+local-job-agent = "run:main"
+
+[tool.setuptools]
+py-modules = [
+  "agent_engine",
+  "ats_tailor",
+  "browser_launcher",
+  "browser_tools",
+  "doc_generator",
+  "email_outreach",
+  "form_filler",
+  "github_connector",
+  "gmail_draft_tool",
+  "hardware_probe",
+  "humanizer",
+  "job_hunter",
+  "latex_cv",
+  "llm_client",
+  "model_router",
+  "open_review_tabs",
+  "profile_store",
+  "prompt_kit",
+  "qa_bank",
+  "run",
+  "server",
+  "storage",
+]
+packages = ["sources"]

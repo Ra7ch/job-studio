@@ -1,0 +1,38 @@
+% Blueprint: sb2nov — SB2Nov Clean Engineering
+% Classic structured engineering TeX blueprint with crisp shaded rule headings
+\documentclass[a4paper,10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=__MARGIN_IN__in]{geometry}
+\usepackage[explicit]{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\definecolor{shadecolor}{RGB}{241,245,249}
+\definecolor{inkrule}{RGB}{51,65,85}
+\pagestyle{empty}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0pt}
+\linespread{__LINESPREAD__}
+
+\titleformat{\section}{
+  \vspace{-3pt}\raggedright\normalsize\bfseries
+}{}{0em}{\colorbox{shadecolor}{\makebox[\dimexpr\textwidth-2\fboxsep\relax][l]{\color{inkrule}\MakeUppercase{#1}}}\vspace{-6pt}}[]
+
+\begin{document}
+
+\noindent
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r}
+  {\LARGE \bfseries __NAME__} & {\footnotesize __CONTACT_RIGHT__} \\
+  {\small \color{inkrule} __HEADLINE__} & {\footnotesize __LINKS_RIGHT__} \\
+\end{tabular*}
+\vspace{2pt}
+\hrule height 0.8pt
+\vspace{4pt}
+
+__SECTIONS__
+
+\end{document}

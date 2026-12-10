@@ -1,0 +1,3080 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Job Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101217;
+      --surface: #171a21;
+      --surface-2: #1d212a;
+      --surface-3: #252a36;
+      --input-bg: #12151c;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eceef3;
+      --muted: #98a1b3;
+      --subtle: #6e778b;
+      --accent: #5282ff;
+      --accent-hover: #3b6ef5;
+      --accent-soft: rgba(82, 130, 255, 0.13);
+      --accent-border: rgba(82, 130, 255, 0.36);
+      --ok: #26a67b;
+      --ok-soft: rgba(38, 166, 123, 0.13);
+      --ok-border: rgba(38, 166, 123, 0.34);
+      --ok-text: #74d9b2;
+      --warn: #e09f3e;
+      --warn-soft: rgba(224, 159, 62, 0.13);
+      --warn-border: rgba(224, 159, 62, 0.36);
+      --warn-text: #f3c478;
+      --danger: #e25555;
+      --danger-soft: rgba(226, 85, 85, 0.13);
+      --danger-border: rgba(226, 85, 85, 0.34);
+      --danger-text: #f59c9c;
+      --think-text: #7cc4d9;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.24);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, 'Cascadia Code', monospace;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f3f7;
+      --surface-3: #e7ebf2;
+      --input-bg: #ffffff;
+      --border: #e3e7ef;
+      --border-strong: #cdd4e1;
+      --text: #181c24;
+      --muted: #5a6475;
+      --subtle: #788294;
+      --accent: #3366e6;
+      --accent-hover: #2554cc;
+      --accent-soft: rgba(51, 102, 230, 0.09);
+      --accent-border: rgba(51, 102, 230, 0.28);
+      --ok: #138a63;
+      --ok-soft: rgba(19, 138, 99, 0.09);
+      --ok-border: rgba(19, 138, 99, 0.28);
+      --ok-text: #0f684b;
+      --warn: #c77d1a;
+      --warn-soft: rgba(199, 125, 26, 0.1);
+      --warn-border: rgba(199, 125, 26, 0.3);
+      --warn-text: #8c540b;
+      --danger: #cc3a3a;
+      --danger-soft: rgba(204, 58, 58, 0.09);
+      --danger-border: rgba(204, 58, 58, 0.28);
+      --danger-text: #9c2424;
+      --think-text: #1b6f85;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-color: var(--border-strong) transparent;
+      scrollbar-width: thin;
+      accent-color: var(--accent);
+    }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      z-index: 100;
+      background: var(--accent);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 16px; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 13px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+      line-height: 1.2;
+    }
+
+    .brand .sub {
+      margin-top: 2px;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill.ok { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok-text); }
+    .pill.warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn-text); }
+    .pill.err { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger-text); }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.85;
+    }
+    .pill.ok .status-dot.pulsing {
+      animation: pulse-dot 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--border-strong); }
+
+    /* Navigation Tabs */
+    .tabbar-wrap {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    nav.tabs {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      padding: 0 28px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    nav.tabs::-webkit-scrollbar { display: none; }
+
+    nav.tabs button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.84rem;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    nav.tabs button:hover { color: var(--text); background: var(--surface-2); }
+    nav.tabs button.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Main Workspace */
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px 28px 64px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 22px; align-items: start; }
+    .grid-even { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+    .grid-2 > *, .grid-even > *, .card { min-width: 0; }
+    @media (max-width: 1020px) {
+      .grid-2, .grid-even { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .sticky-col { position: sticky; top: 112px; }
+    @media (max-width: 1020px) { .sticky-col { position: static; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Calm progressive-disclosure drawer */
+    details.drawer {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+    }
+    details.drawer > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      user-select: none;
+    }
+    details.drawer > summary::-webkit-details-marker { display: none; }
+    details.drawer > summary > .badge {
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    details.drawer > summary::after {
+      content: 'Expand';
+      margin-left: auto;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    details.drawer[open] > summary {
+      border-bottom: 1px solid var(--border);
+    }
+    details.drawer[open] > summary::after {
+      content: 'Hide';
+    }
+    details.drawer > .drawer-body {
+      padding: 12px 14px 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-wrap: balance;
+    }
+
+    .section-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 16px 0 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0 8px;
+    }
+
+    .card h3, .section-head h3 {
+      margin: 0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 10px 0 5px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="url"],
+    input[type="password"],
+    input[type="email"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    input:hover, select:hover, textarea:hover { border-color: var(--border-strong); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      outline: none;
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row > .col { flex: 1 1 170px; min-width: 0; }
+    .row > input { flex: 1 1 0%; min-width: 0; }
+    .row > button.btn { flex-shrink: 0; }
+    @media (max-width: 600px) { .row > .col { min-width: 100%; } }
+
+    /* Source Chips (clean borderless/tinted rhythm without noisy grid boxes) */
+    .source-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 8px 0 4px;
+    }
+
+    .source-grid label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .source-grid label:hover { border-color: var(--border-strong); color: var(--text); }
+    .source-grid label:has(input:checked) {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+    .source-grid input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .checks {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 6px 0;
+    }
+    .checks.inline {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+    }
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .checks input[type="checkbox"] { width: 15px; height: 15px; margin: 0; cursor: pointer; flex-shrink: 0; }
+
+    /* Buttons */
+    button.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.83rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+    button.btn:hover:not(:disabled) { background: var(--surface-3); }
+    button.btn:active:not(:disabled) { transform: translateY(1px); }
+    button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    button.btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    button.btn.success { background: #059669; border-color: #047857; color: #ffffff; }
+    button.btn.success:hover:not(:disabled) { background: #047857; }
+    button.btn.warn { background: #d97706; border-color: #b45309; color: #ffffff; }
+    button.btn.warn:hover:not(:disabled) { background: #b45309; }
+    button.btn.danger { background: #dc2626; border-color: #b91c1c; color: #ffffff; }
+    button.btn.danger:hover:not(:disabled) { background: #b91c1c; }
+    button.btn.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+    button.btn.ghost:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+    button.btn.sm { padding: 5px 10px; font-size: 0.76rem; }
+    button.btn.xs { padding: 3px 8px; font-size: 0.72rem; }
+    button.btn.filter-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* Banners */
+    .banner {
+      display: none;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .banner.info {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .banner.show { display: block; }
+
+    .auto-submit-warn {
+      display: none;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.79rem;
+    }
+    .auto-submit-warn.show { display: block; }
+
+    /* Live Log Terminal */
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+    .progress-strip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .log-box {
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      height: 460px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.58;
+      color: #d6dde9;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+    html[data-theme="light"] .log-box {
+      background: #0f141e;
+      color: #e2e8f0;
+    }
+    .log-line { padding: 2px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.03); }
+    .log-ERROR { color: #fca5a5; }
+    .log-DOC, .log-GMAIL { color: #6ee7b7; }
+    .log-PAUSE { color: #fcd34d; font-weight: 600; }
+    .log-STEP { color: #93c5fd; }
+    .log-THINK { color: #67e8f9; }
+    .log-DONE { color: #34d399; font-weight: 600; }
+
+    /* Pipeline KPI Strip & Table */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-cell {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .kpi-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+    .table-scroll {
+      max-height: 610px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--surface-2); }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      text-underline-offset: 2px;
+    }
+    a:hover { text-decoration: underline; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .badge.wrap {
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+    .badge.green { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok-text); }
+    .badge.blue { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .badge.amber { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn-text); }
+    .badge.red { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger-text); }
+
+    .toast {
+      font-size: 0.81rem;
+      margin-top: 8px;
+      color: var(--ok-text);
+      min-height: 1.25em;
+      line-height: 1.4;
+    }
+    .toast.err { color: var(--danger-text); }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+      min-width: 0;
+    }
+    .list-item > * { min-width: 0; }
+    .list-item > :first-child { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+    .list-item a { overflow-wrap: anywhere; }
+    .list-item > .btn, .list-item > .row { flex-shrink: 0; }
+    .list-item:last-child { border-bottom: none; }
+    input, select { min-width: 0; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 900px) {
+      .topbar { position: static; }
+      .topbar-inner { padding: 10px 18px; gap: 10px; }
+    }
+
+    @media (max-width: 680px) {
+      .topbar-inner, nav.tabs, main { padding-left: 14px; padding-right: 14px; }
+      .card { padding: 14px 14px; }
+      .pills { gap: 5px; }
+      .pill { padding: 3px 8px; font-size: 0.72rem; }
+      .badge { white-space: normal; word-break: break-word; line-height: 1.3; }
+      .list-item { gap: 8px; }
+      .log-box { height: 320px; }
+    }
+
+    /* Visual LaTeX CV Blueprint Picker */
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    @media (max-width: 1020px) {
+      .bp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .bp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .bp-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .bp-card:hover { border-color: var(--border-strong); background: var(--surface-3); }
+    .bp-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .bp-thumb {
+      width: 100%;
+      height: 76px;
+      background: #ffffff;
+      border-radius: 4px;
+      padding: 5px 5px 4px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+      overflow: hidden;
+    }
+    .bp-name { font-size: 0.72rem; font-weight: 600; line-height: 1.2; color: var(--text); }
+    .bp-tag { font-size: 0.64rem; color: var(--muted); line-height: 1.2; }
+
+    /* Live CV Blueprint Review Pane & Fullscreen Comparator Modal */
+    .bp-live-box {
+      margin: 10px 0 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .bp-live-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bp-live-body { padding: 10px; }
+    .bp-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #e5e7eb;
+      border: 1px solid var(--border);
+    }
+    .bp-frame-wrap iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 790px;
+      height: 1120px;
+      border: 0;
+      transform-origin: 0 0;
+      background: #e5e7eb;
+    }
+    .bp-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(8, 10, 15, 0.78);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+    .bp-modal-backdrop.open { display: flex; }
+    .bp-modal {
+      width: min(980px, 100%);
+      max-height: 92vh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .bp-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bp-modal-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .bp-modal-body {
+      padding: 16px 18px;
+      overflow: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bp-modal-frame {
+      width: 100%;
+      height: 620px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #e5e7eb;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to workspace</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="m7 9 3 2-3 2"/><path d="M13 13h4"/>
+          </svg>
+        </span>
+        <div>
+          <h1>Job Studio</h1>
+          <div class="sub" id="hardwareSub">Checking local setup&hellip;</div>
+        </div>
+      </div>
+
+      <div class="pills">
+        <span id="pillEndpoint" class="pill"><span class="status-dot" aria-hidden="true"></span><span>Checking AI&hellip;</span></span>
+        <span id="pillState" class="pill"><span class="status-dot" aria-hidden="true"></span><span>Idle</span></span>
+        <span id="pillPacing" class="pill">0 / 40 drafts today</span>
+        <button class="icon-btn" id="guideHeaderBtn" type="button" onclick="activateTab('guide')" aria-label="Open Quick Guide" title="Quick Guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Toggle color theme" title="Toggle dark/light theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="tabbar-wrap">
+      <nav class="tabs" role="tablist" aria-label="Workspace sections">
+        <button class="active" role="tab" aria-selected="true" data-tab="mission">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Apply &amp; Search
+        </button>
+        <button role="tab" aria-selected="false" data-tab="pipeline">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+          Pipeline
+        </button>
+        <button role="tab" aria-selected="false" data-tab="qabank">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          Saved Answers
+        </button>
+        <button role="tab" aria-selected="false" data-tab="studio">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Files &amp; Setup
+        </button>
+        <button role="tab" aria-selected="false" data-tab="guide">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Quick Guide
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- TAB 1: APPLY & SEARCH -->
+    <section id="tab-mission" class="tab-panel active" role="tabpanel">
+      <div id="onboardBanner" class="banner info" role="status" aria-live="polite">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong id="onboardTitle">Welcome &mdash; First-Run Setup</strong>
+            <div id="onboardDesc" class="sub" style="margin-top:3px;">Checking your AI setup, browser, and resume profile&hellip;</div>
+          </div>
+          <div class="row" style="margin:0;">
+            <button id="btnPullRec" class="btn sm primary" style="display:none;" onclick="pullRecommendedModel()">Pull Recommended Model</button>
+            <button class="btn sm success" onclick="openStudioTab()">Upload Resume</button>
+            <button class="btn sm ghost" onclick="activateTab('guide')">Quick Guide</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pauseBanner" class="banner" role="alert" aria-live="polite">
+        <div id="pauseText" style="font-weight:600; margin-bottom:8px;"></div>
+        <div id="readyTabsList" style="font-size:0.82rem; margin-bottom:10px;"></div>
+        <div class="row">
+          <button class="btn success" onclick="resumeAgent()">Done Reviewing &amp; Close Browser</button>
+          <button class="btn danger" onclick="stopAgent()">Stop Run</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Start a Job Run</h2>
+              <span class="badge blue" id="routingBadge">Safe Mode</span>
+            </div>
+
+            <div class="row">
+              <div class="col" style="flex:2 1 240px;">
+                <label for="runMode">What would you like to do?</label>
+                <select id="runMode" onchange="syncRunModeUi()">
+                  <option value="hunt">Search Job Boards &amp; Apply</option>
+                  <option value="fill_url">Apply to One Job Link</option>
+                  <option value="browse">Browse a Career Site</option>
+                </select>
+              </div>
+              <div class="col" id="maxLeadsWrap" style="max-width:155px;">
+                <label for="maxLeads">Max Matches</label>
+                <input id="maxLeads" type="number" min="1" max="100" value="10" />
+              </div>
+            </div>
+
+            <div id="urlFieldsWrap" style="display:none;">
+              <div class="row">
+                <div class="col" style="flex:1.25 1 240px;">
+                  <label for="startUrl">Job Posting URL</label>
+                  <input id="startUrl" type="url" autocomplete="off" placeholder="https://jobs.ashbyhq.com/…" />
+                </div>
+                <div class="col" id="targetEmailWrap" style="flex:1 1 200px;">
+                  <label for="targetEmail">Contact Email (optional)</label>
+                  <input id="targetEmail" type="email" autocomplete="off" spellcheck="false" placeholder="jobs@company.com (optional)" />
+                </div>
+              </div>
+            </div>
+
+            <div id="goalWrap">
+              <label for="goalInput">What roles are you looking for?</label>
+              <textarea id="goalInput" style="min-height:74px;" autocomplete="off">Find engineering and technical roles matching my CV profile, skills, and preferred location/timezone, tailor ATS CVs, draft humanized outreach emails, and fill application forms in browser tabs.</textarea>
+            </div>
+
+            <details class="drawer" id="sourcesDrawer">
+              <summary>
+                <span>Where to search for jobs</span>
+                <span id="sourcesCountBadge" class="badge blue">9 active</span>
+              </summary>
+              <div class="drawer-body">
+                <div class="row" style="gap:6px; justify-content:space-between; margin-bottom:4px;">
+                  <span class="sub">Direct company career boards and remote feeds without logins.</span>
+                  <div class="row" style="gap:5px;">
+                    <button class="btn xs ghost" type="button" onclick="presetSources('safe')">Recommended</button>
+                    <button class="btn xs ghost" type="button" onclick="presetSources('all')">All</button>
+                    <button class="btn xs ghost" type="button" onclick="presetSources('none')">Clear</button>
+                  </div>
+                </div>
+                <div class="source-grid" id="sourceChecks" onchange="updateSourcesCount()">
+                  <label><input type="checkbox" value="local_country" checked /> <span id="lblLocalCountry">Local Country ATS</span></label>
+                  <label><input type="checkbox" value="ats_boards" checked /> <span>Direct ATS Boards</span></label>
+                  <label><input type="checkbox" value="hn_hiring" checked /> <span>HN Who is Hiring</span></label>
+                  <label><input type="checkbox" value="himalayas" checked /> <span>Himalayas</span></label>
+                  <label><input type="checkbox" value="jobicy" checked /> <span>Jobicy</span></label>
+                  <label><input type="checkbox" value="weworkremotely" checked /> <span>WeWorkRemotely</span></label>
+                  <label><input type="checkbox" value="remoteok" checked /> <span>RemoteOK</span></label>
+                  <label><input type="checkbox" value="lobsters" checked /> <span>Lobste.rs</span></label>
+                  <label><input type="checkbox" value="remotive" checked /> <span>Remotive</span></label>
+                  <label><input type="checkbox" value="arbeitnow" /> <span>Arbeitnow</span></label>
+                  <label><input type="checkbox" value="bing_ats" /> <span>Web ATS Search</span></label>
+                  <label><input type="checkbox" value="linkedin" /> <span>LinkedIn (Safe Mode)</span></label>
+                  <label><input type="checkbox" value="indeed" /> <span>Indeed (Safe Mode)</span></label>
+                </div>
+              </div>
+            </details>
+
+            <details class="drawer" id="modelDrawer">
+              <summary>
+                <span>AI Model &amp; Provider</span>
+                <span id="modelSummaryBadge" class="badge">Auto</span>
+              </summary>
+              <div class="drawer-body">
+                <div class="row">
+                  <div class="col">
+                    <label for="llmProvider">Provider</label>
+                    <select id="llmProvider" onchange="onProviderChange()">
+                      <option value="ollama">Local Ollama</option>
+                      <option value="openai">OpenAI (ChatGPT)</option>
+                      <option value="anthropic">Anthropic (Claude)</option>
+                      <option value="gemini">Google Gemini</option>
+                      <option value="openrouter">OpenRouter</option>
+                      <option value="groq">Groq</option>
+                      <option value="custom">Custom / LM Studio / vLLM</option>
+                    </select>
+                  </div>
+                  <div class="col">
+                    <label for="modelMode">Routing</label>
+                    <select id="modelMode">
+                      <option value="single">Single Model (0 swaps &mdash; best for laptops)</option>
+                      <option value="batched">2-Stage Batched (Structured &rarr; Writer)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <label for="structModel">Reading &amp; Forms Model</label>
+                    <select id="structModel"></select>
+                  </div>
+                  <div class="col">
+                    <label for="writerModel">Writing &amp; Resume Model</label>
+                    <select id="writerModel"></select>
+                  </div>
+                </div>
+                <div id="providerHint" class="sub" style="margin-top:6px; display:none;"></div>
+              </div>
+            </details>
+
+            <div class="checks" style="margin-top:14px;">
+              <label><input type="checkbox" id="optDraft" checked /> Save email drafts (never sends on its own)</label>
+              <label><input type="checkbox" id="optFill" checked /> Pre-fill application forms in Chrome tabs</label>
+              <label><input type="checkbox" id="optCoverLetter" checked /> Create a tailored cover letter PDF</label>
+            </div>
+
+            <details class="drawer" style="margin-top:10px;">
+              <summary><span>More options</span><span class="sub" style="font-size:0.75rem;">Thinking, cold CV, auto-submit</span></summary>
+              <div class="drawer-body">
+                <div class="checks" style="margin:0;">
+                  <label><input type="checkbox" id="optColdCv" checked /> Attach tailored CV on direct founder outreach</label>
+                  <label><input type="checkbox" id="optFormThink" checked /> Show step-by-step reasoning before answering form questions</label>
+                  <label><input type="checkbox" id="optAutoSubmit" onchange="toggleAutoSubmitWarn()" /> Auto-submit forms automatically (leave unchecked to review first)</label>
+                </div>
+                <div style="margin-top:10px;">
+                  <div class="row" style="justify-content:space-between; align-items:center;">
+                    <label for="missionCvBlueprint" style="margin:0;">CV Look (LaTeX Blueprint)</label>
+                    <button class="btn xs ghost" type="button" onclick="openBpModal()">Preview &amp; Compare</button>
+                  </div>
+                  <select id="missionCvBlueprint" onchange="selectCvBlueprint(this.value)" style="margin-top:4px;"></select>
+                </div>
+                <div id="autoSubmitWarn" class="auto-submit-warn">
+                  Auto-Submit is enabled. Uncheck this if you prefer to review filled answers before submitting.
+                </div>
+              </div>
+            </details>
+
+            <div class="row" style="margin-top:16px;">
+              <button class="btn primary" id="btnStartMission" onclick="startAgent()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Start Run
+              </button>
+              <button class="btn danger" onclick="stopAgent()">Stop</button>
+              <button class="btn ghost" onclick="openChromeLogin()">Sign in LinkedIn / Indeed</button>
+            </div>
+            <div id="missionToast" class="toast" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="sticky-col">
+          <div class="card">
+            <div class="card-header">
+              <h2>Activity <span id="stepInfo" class="sub"></span></h2>
+              <div class="row" style="gap:6px;">
+                <span id="pillTelem" class="badge">0 calls</span>
+                <select id="logFilterSelect" aria-label="Filter log events" onchange="renderLogBox()" style="width:auto; padding:4px 8px; font-size:0.75rem;">
+                  <option value="all">All updates</option>
+                  <option value="think">Steps &amp; Reasoning</option>
+                  <option value="errors">Errors only</option>
+                </select>
+                <button class="btn xs ghost" type="button" onclick="copyLogs()">Copy</button>
+              </div>
+            </div>
+            <div id="liveProgress" class="progress-strip"><span>Ready whenever you are.</span></div>
+            <div id="logBox" class="log-box" aria-live="polite">Ready. Pick a mode on the left and click Start Run.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PIPELINE -->
+    <section id="tab-pipeline" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Applications &amp; Drafts</h2>
+          <div class="row" id="pipelineFilterBtns">
+            <button class="btn sm filter-active" data-filter="" onclick="loadJobs('')">Active</button>
+            <button class="btn sm" data-filter="ready_to_submit" onclick="loadJobs('ready_to_submit')">Ready to Submit</button>
+            <button class="btn sm" data-filter="drafted" onclick="loadJobs('drafted')">Drafted</button>
+            <button class="btn sm" data-filter="submitted" onclick="loadJobs('submitted')">Applied</button>
+            <button class="btn sm warn" data-filter="filtered_out" onclick="loadJobs('filtered_out', true)">Skipped</button>
+            <button class="btn sm primary" onclick="loadJobs(currentJobFilter, currentIncRej)">Refresh</button>
+          </div>
+        </div>
+
+        <div class="kpi-strip" id="pipelineKpis">
+          <div class="kpi-cell"><div class="kpi-label">Saved</div><div class="kpi-val" id="kpiTotal">0</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Ready to Submit</div><div class="kpi-val" id="kpiReady">0</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Drafted</div><div class="kpi-val" id="kpiDrafted">0</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Queued</div><div class="kpi-val" id="kpiQueued">0</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Applied</div><div class="kpi-val" id="kpiSubmitted">0</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Skipped</div><div class="kpi-val" id="kpiFiltered">0</div></div>
+          <div class="kpi-cell"><div class="kpi-label">Follow-Ups Due</div><div class="kpi-val" id="kpiDue">0</div></div>
+        </div>
+
+        <div class="row" style="margin-bottom:12px; justify-content:space-between;">
+          <div class="col" style="max-width:420px;">
+            <input id="jobSearchInput" type="search" autocomplete="off" aria-label="Search jobs by company, role, source, email, or reason" placeholder="Search by company, role, location, or email…" oninput="renderJobsTable()" />
+          </div>
+          <div id="pipelineStats" class="sub" style="margin:0;">Loading&hellip;</div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Company &amp; Role</th>
+                <th>Source &amp; Location</th>
+                <th>Match &amp; Quality</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobsTableBody"></tbody>
+          </table>
+        </div>
+        <div id="jobsToast" class="toast" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SAVED ANSWERS & FILTERS -->
+    <section id="tab-qabank" class="tab-panel" role="tabpanel">
+      <div class="grid-even">
+        <div class="card">
+          <div class="card-header">
+            <h2>Saved Form Answers</h2>
+          </div>
+          <div class="sub">Your personal facts used automatically on application forms so answers stay accurate and consistent.</div>
+          <div class="row">
+            <div class="col"><label for="qaYoe">Years of Experience</label><input id="qaYoe" type="number" min="0" max="40" /></div>
+            <div class="col"><label for="qaTz">Timezone (e.g. UTC, EST)</label><input id="qaTz" type="text" autocomplete="off" /></div>
+          </div>
+          <div class="row">
+            <div class="col"><label for="qaCity">City</label><input id="qaCity" type="text" autocomplete="address-level2" /></div>
+            <div class="col"><label for="qaCountry">Country</label><input id="qaCountry" type="text" autocomplete="country-name" /></div>
+          </div>
+          <div class="row">
+            <div class="col"><label for="qaNotice">Notice Period / Availability</label><input id="qaNotice" type="text" autocomplete="off" /></div>
+            <div class="col"><label for="qaSalary">Salary Expectation (optional)</label><input id="qaSalary" type="text" autocomplete="off" placeholder="e.g. $50,000 - $70,000 or flexible…" /></div>
+          </div>
+          <label for="qaAuth">Work Authorization</label>
+          <input id="qaAuth" type="text" autocomplete="off" />
+          <label for="qaLangs">Languages Spoken</label>
+          <input id="qaLangs" type="text" autocomplete="off" />
+          <div class="checks inline" style="margin-top:10px;">
+            <label><input type="checkbox" id="qaSponsor" /> Needs Visa Sponsorship</label>
+            <label><input type="checkbox" id="qaRelocate" /> Open to Relocate</label>
+          </div>
+          <label for="qaProud">Flagship Project Summary (used in short essays)</label>
+          <textarea id="qaProud"></textarea>
+          <label for="qaRemote">Remote Work Note</label>
+          <textarea id="qaRemote"></textarea>
+          <button class="btn primary" style="margin-top:12px;" onclick="saveQaBank()">Save Answers</button>
+          <div id="qaToast" class="toast" aria-live="polite"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Job Match Filters</h2>
+            </div>
+            <label for="critRoles">Target Roles (comma-separated)</label>
+            <input id="critRoles" type="text" autocomplete="off" />
+            <label for="critMust">Skills to Match (comma-separated)</label>
+            <input id="critMust" type="text" autocomplete="off" />
+            <label for="critExclude">Skip Listings Containing (comma-separated)</label>
+            <input id="critExclude" type="text" autocomplete="off" />
+            <label for="critLocs">Preferred Locations / Timezones (comma-separated)</label>
+            <input id="critLocs" type="text" autocomplete="off" />
+            <div class="row">
+              <div class="col"><label for="critMaxYoe">Max Years Required</label><input id="critMaxYoe" type="number" min="0" max="20" /></div>
+              <div class="col"><label for="critMinScore">Minimum Match Score (1&ndash;10)</label><input id="critMinScore" type="number" min="1" max="10" /></div>
+            </div>
+            <button class="btn primary" style="margin-top:12px;" onclick="saveCriteria()">Save Filters</button>
+            <div id="critToast" class="toast" aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Company Career Boards</h2>
+            </div>
+            <div class="row">
+              <div class="col" style="max-width:130px;">
+                <select id="wlAts" aria-label="ATS platform">
+                  <option value="ashby">Ashby</option>
+                  <option value="greenhouse">Greenhouse</option>
+                  <option value="lever">Lever</option>
+                </select>
+              </div>
+              <div class="col"><input id="wlSlug" type="text" autocomplete="off" aria-label="Company board slug" placeholder="board slug (e.g. supabase)…" /></div>
+              <div class="col"><input id="wlComp" type="text" autocomplete="off" aria-label="Company name" placeholder="Company name…" /></div>
+              <button class="btn success" onclick="addWatchlistEntry()">Add</button>
+            </div>
+            <div id="watchlistBox" style="max-height:245px; overflow-y:auto; margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FILES & SETUP -->
+    <section id="tab-studio" class="tab-panel" role="tabpanel">
+      <div class="grid-even">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Your Resume &amp; Files</h2>
+            </div>
+            <div class="row">
+              <div class="col"><input id="docFile" type="file" accept=".pdf,.txt,.md" aria-label="Choose candidate document file" /></div>
+              <div class="col">
+                <select id="docRole" aria-label="Document role">
+                  <option value="cv">Primary CV / Resume</option>
+                  <option value="transcript">Transcript (Additional File)</option>
+                  <option value="supporting">Supporting Document</option>
+                </select>
+              </div>
+            </div>
+            <label for="docDesc">Note on when to attach it (optional)</label>
+            <input id="docDesc" type="text" autocomplete="off" placeholder="e.g. Academic transcript for junior/systems roles…" />
+            <div class="row" style="margin-top:10px;">
+              <button class="btn primary" onclick="uploadDoc()">Upload File</button>
+              <button class="btn success" onclick="analyzeDocs()">Read Files into Profile</button>
+            </div>
+            <div id="docToast" class="toast" aria-live="polite"></div>
+
+            <hr class="section-divider" />
+            <div class="section-head"><h3>Uploaded Files</h3></div>
+            <div id="uploadedList"></div>
+
+            <div class="section-head" style="margin-top:14px;"><h3>Tailored PDFs</h3></div>
+            <div id="generatedList" style="max-height:195px; overflow-y:auto;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>GitHub Projects</h2>
+            </div>
+            <div class="sub" style="margin-bottom:8px;">Pick repositories (including private ones if you added a token below) so answers reference your real work.</div>
+            <div class="row">
+              <div class="col" style="flex:2 1 200px;">
+                <input id="ghUsername" type="text" autocomplete="off" spellcheck="false" aria-label="GitHub username or profile URL" placeholder="username or https://github.com/username…" />
+              </div>
+              <button class="btn primary" onclick="fetchGithubRepos()">Load Repos</button>
+            </div>
+            <div class="checks inline" style="margin-top:10px; justify-content:space-between;">
+              <label><input id="ghIncludeForks" type="checkbox" /> Include forks</label>
+              <label><input id="ghUseLlm" type="checkbox" checked /> Summarize READMEs with AI</label>
+            </div>
+            <div id="ghRepoActions" class="row" style="margin-top:10px; display:none; justify-content:space-between;">
+              <div class="row" style="gap:6px;">
+                <button class="btn sm" onclick="toggleAllGithubRepos(true)">Top 5</button>
+                <button class="btn sm ghost" onclick="toggleAllGithubRepos(false)">None</button>
+              </div>
+              <button class="btn success" onclick="importGithubRepos()">Import Selected</button>
+            </div>
+            <div id="ghRepoList" style="max-height:240px; overflow-y:auto; margin-top:8px;"></div>
+            <div id="ghToast" class="toast" aria-live="polite"></div>
+
+            <hr class="section-divider" />
+            <div class="section-head"><h3>Imported Repositories</h3></div>
+            <div id="ghLearnedList" style="max-height:185px; overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Tailor Resume &amp; Cover Letter</h2>
+              <span id="latexEngineBadge" class="badge">LaTeX Ready</span>
+            </div>
+            <div style="margin-bottom:10px;">
+              <div class="row" style="justify-content:space-between; align-items:center;">
+                <label style="margin:0;">Choose CV Blueprint (.tex + .pdf)</label>
+                <button class="btn xs ghost" type="button" onclick="previewCvBlueprint()">Preview Blueprint</button>
+              </div>
+              <div id="cvBlueprintGrid" class="bp-grid" role="radiogroup" aria-label="Choose CV Blueprint"></div>
+              <div id="cvBlueprintDesc" class="sub" style="margin-top:5px;"></div>
+            </div>
+            <div id="bpLiveBox" class="bp-live-box">
+              <div class="bp-live-bar">
+                <div class="row" style="gap:6px; align-items:center;">
+                  <strong style="font-size:0.8rem;">Live Blueprint Review</strong>
+                  <span id="bpSourceBadge" class="badge">Sample CV</span>
+                </div>
+                <div class="row" style="gap:5px;">
+                  <button class="btn xs filter-active" id="bpTabRendered" type="button" onclick="switchBpView('rendered')">Rendered</button>
+                  <button class="btn xs" id="bpTabTex" type="button" onclick="switchBpView('tex')">.tex Source</button>
+                  <button class="btn xs" id="bpTabPdf" type="button" onclick="switchBpView('pdf')">Exact PDF</button>
+                  <button class="btn xs ghost" type="button" onclick="openBpModal()">Expand</button>
+                  <button class="btn xs ghost" id="bpCollapseBtn" type="button" onclick="toggleBpLiveBody()">Hide</button>
+                </div>
+              </div>
+              <div id="bpLiveBody" class="bp-live-body">
+                <div id="bpRenderedWrap" class="bp-frame-wrap">
+                  <iframe id="bpLiveFrame" sandbox="allow-same-origin" title="Live LaTeX CV Blueprint Preview"></iframe>
+                </div>
+                <div id="bpTexWrap" style="display:none;">
+                  <div class="row" style="justify-content:flex-end; margin-bottom:6px;">
+                    <button class="btn xs ghost" type="button" onclick="copyBpTex()">Copy .tex</button>
+                  </div>
+                  <pre id="bpTexCode" class="log-box" style="height:300px; margin:0; white-space:pre-wrap; overflow-wrap:anywhere;"></pre>
+                </div>
+                <div id="bpPdfWrap" style="display:none;">
+                  <div id="bpPdfStatus" class="sub" style="margin-bottom:6px;"></div>
+                  <iframe id="bpPdfEmbed" title="Compiled LaTeX PDF Preview" style="width:100%; height:420px; border:1px solid var(--border); border-radius:6px; background:#fff;"></iframe>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col"><label for="studioCompany">Company</label><input id="studioCompany" type="text" autocomplete="off" placeholder="e.g. Acme Corp…" /></div>
+              <div class="col"><label for="studioRole">Role Title</label><input id="studioRole" type="text" autocomplete="off" placeholder="e.g. Full-Stack Engineer…" /></div>
+            </div>
+            <label for="studioJd">Job Description</label>
+            <textarea id="studioJd" style="min-height:105px;" placeholder="Paste the job posting to tailor your CV without inventing missing skills…"></textarea>
+            <div class="row" style="margin-top:10px;">
+              <button class="btn primary" onclick="studioTailorCv()">Generate Tailored CV PDF</button>
+              <button class="btn success" onclick="studioCoverLetter()">Generate Cover Letter PDF</button>
+            </div>
+            <div id="studioResult" style="margin-top:10px; font-size:0.84rem; overflow-wrap:anywhere;" aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Writing Check &amp; Rewrite</h2>
+            </div>
+            <label for="humText">Check an email, cover letter, or application answer</label>
+            <textarea id="humText" style="min-height:95px;" placeholder="Paste text here to check for stiff phrasing, repetition, or mismatched timezone/years…"></textarea>
+            <div class="row" style="margin-top:10px;">
+              <button class="btn" onclick="checkHumanize(false)">Check Phrasing</button>
+              <button class="btn primary" onclick="checkHumanize(true)">Rewrite Naturally</button>
+            </div>
+            <div id="humResult" style="margin-top:10px; font-size:0.83rem;" aria-live="polite"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Connections &amp; API Keys</h2>
+              <div class="row" style="gap:6px;">
+                <span id="credLlmBadge" class="badge blue">Provider: Ollama</span>
+                <span id="credGhBadge" class="badge">GitHub: Not Set</span>
+                <span id="credMailBadge" class="badge">Drafts: EML</span>
+              </div>
+            </div>
+            <div class="sub">Saved privately in your local <code>.env</code> file. Secrets stay on this machine and are masked once saved.</div>
+
+            <details class="drawer" open>
+              <summary><span>Gmail Drafts &amp; GitHub Token</span><span class="sub" style="font-size:0.74rem;">Drafts-only &amp; private repos</span></summary>
+              <div class="drawer-body">
+                <div class="section-head" style="margin-top:2px;"><h3>GitHub Personal Access Token (Optional)</h3></div>
+                <div class="row">
+                  <div class="col" style="flex:2 1 180px;">
+                    <input id="credGhToken" type="password" autocomplete="off" spellcheck="false" aria-label="GitHub Personal Access Token" placeholder="ghp_… (leave blank to keep current)" />
+                  </div>
+                  <button class="btn sm danger" onclick="clearCredential('github')">Clear</button>
+                </div>
+                <details style="margin-top:6px; font-size:0.8rem; color:var(--muted);">
+                  <summary style="cursor:pointer; color:var(--accent);">How to create a GitHub Token</summary>
+                  <ol style="margin:6px 0 0 18px; line-height:1.55;">
+                    <li>Open <a href="https://github.com/settings/tokens" target="_blank" rel="noopener noreferrer"><strong>github.com/settings/tokens</strong></a> (<em>Personal access tokens &rarr; Tokens (classic)</em>).</li>
+                    <li>Click <strong>Generate new token (classic)</strong> and check <code>public_repo</code> (or full <code>repo</code> to include private repositories).</li>
+                    <li>Paste the token above and click <strong>Save to .env</strong>.</li>
+                  </ol>
+                </details>
+
+                <div class="section-head" style="margin-top:14px;"><h3>Gmail Drafts via Google App Password (Optional)</h3></div>
+                <div class="row">
+                  <div class="col"><label for="credGmailAddr">Gmail Address</label><input id="credGmailAddr" type="email" autocomplete="email" spellcheck="false" placeholder="you@gmail.com" /></div>
+                  <div class="col"><label for="credGmailName">Sender Display Name</label><input id="credGmailName" type="text" autocomplete="name" placeholder="Your Full Name" /></div>
+                </div>
+                <label for="credGmailPass">Google App Password (16 characters)</label>
+                <div class="row">
+                  <div class="col" style="flex:2 1 180px;">
+                    <input id="credGmailPass" type="password" autocomplete="off" spellcheck="false" placeholder="xxxx xxxx xxxx xxxx (leave blank to keep current)" />
+                  </div>
+                  <button class="btn sm danger" onclick="clearCredential('gmail_pw')">Clear</button>
+                </div>
+                <details style="margin-top:6px; font-size:0.8rem; color:var(--muted);">
+                  <summary style="cursor:pointer; color:var(--accent);">How to get a Google App Password</summary>
+                  <ol style="margin:6px 0 0 18px; line-height:1.55;">
+                    <li>Enable <strong>2-Step Verification</strong> at <a href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer"><strong>myaccount.google.com/security</strong></a>.</li>
+                    <li>Go to <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer"><strong>myaccount.google.com/apppasswords</strong></a>, create a password for <code>Job Studio</code>, and copy the 16 characters.</li>
+                    <li>Paste it above, click <strong>Save to .env</strong>, then click <strong>Test Gmail &amp; Save Sample Draft</strong>.</li>
+                  </ol>
+                </details>
+
+                <div class="row" style="margin-top:12px;">
+                  <button class="btn primary" onclick="saveCredentials()">Save to .env</button>
+                  <button class="btn success" onclick="testGmailLogin()">Test Gmail &amp; Save Sample Draft</button>
+                </div>
+                <div id="credToast" class="toast" aria-live="polite"></div>
+                <div id="credEnvPath" class="sub" style="margin-top:4px;"></div>
+              </div>
+            </details>
+
+            <details class="drawer">
+              <summary><span>Cloud AI Providers &amp; API Keys</span><span class="sub" style="font-size:0.74rem;">OpenAI, Claude, Gemini, Groq</span></summary>
+              <div class="drawer-body">
+                <div class="row">
+                  <div class="col">
+                    <label for="credLlmProvider">Default AI Provider</label>
+                    <select id="credLlmProvider">
+                      <option value="ollama">Local Ollama</option>
+                      <option value="openai">OpenAI (ChatGPT)</option>
+                      <option value="anthropic">Anthropic (Claude)</option>
+                      <option value="gemini">Google Gemini</option>
+                      <option value="openrouter">OpenRouter</option>
+                      <option value="groq">Groq</option>
+                      <option value="custom">Custom / LM Studio / vLLM</option>
+                    </select>
+                  </div>
+                  <div class="col">
+                    <label for="credLlmBaseUrl">Endpoint Base URL</label>
+                    <input id="credLlmBaseUrl" type="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:11434/v1" />
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col">
+                    <label for="credOpenaiKey">OpenAI Key <span id="badgeOpenaiKey" class="badge" style="margin-left:4px;">Not Set</span></label>
+                    <div class="row" style="gap:6px; flex-wrap:nowrap;">
+                      <input id="credOpenaiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-… (blank keeps current)" />
+                      <button class="btn xs danger" type="button" onclick="clearCredential('openai')">Clear</button>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <label for="credAnthropicKey">Claude Key <span id="badgeAnthropicKey" class="badge" style="margin-left:4px;">Not Set</span></label>
+                    <div class="row" style="gap:6px; flex-wrap:nowrap;">
+                      <input id="credAnthropicKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-… (blank keeps current)" />
+                      <button class="btn xs danger" type="button" onclick="clearCredential('anthropic')">Clear</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col">
+                    <label for="credGeminiKey">Gemini Key <span id="badgeGeminiKey" class="badge" style="margin-left:4px;">Not Set</span></label>
+                    <div class="row" style="gap:6px; flex-wrap:nowrap;">
+                      <input id="credGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza… (blank keeps current)" />
+                      <button class="btn xs danger" type="button" onclick="clearCredential('gemini')">Clear</button>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <label for="credOpenrouterKey">OpenRouter Key <span id="badgeOpenrouterKey" class="badge" style="margin-left:4px;">Not Set</span></label>
+                    <div class="row" style="gap:6px; flex-wrap:nowrap;">
+                      <input id="credOpenrouterKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-… (blank keeps current)" />
+                      <button class="btn xs danger" type="button" onclick="clearCredential('openrouter')">Clear</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col">
+                    <label for="credGroqKey">Groq Key <span id="badgeGroqKey" class="badge" style="margin-left:4px;">Not Set</span></label>
+                    <div class="row" style="gap:6px; flex-wrap:nowrap;">
+                      <input id="credGroqKey" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_… (blank keeps current)" />
+                      <button class="btn xs danger" type="button" onclick="clearCredential('groq')">Clear</button>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <label for="credCustomLlmKey">Custom Server Key <span id="badgeCustomLlmKey" class="badge" style="margin-left:4px;">Optional</span></label>
+                    <div class="row" style="gap:6px; flex-wrap:nowrap;">
+                      <input id="credCustomLlmKey" type="password" autocomplete="off" spellcheck="false" placeholder="Optional bearer token…" />
+                      <button class="btn xs danger" type="button" onclick="clearCredential('custom_llm')">Clear</button>
+                    </div>
+                  </div>
+                </div>
+
+                <details style="margin-top:8px; font-size:0.8rem; color:var(--muted);">
+                  <summary style="cursor:pointer; color:var(--accent);">Where to find OpenAI, Claude, or Gemini keys</summary>
+                  <ol style="margin:6px 0 0 18px; line-height:1.55;">
+                    <li><strong>OpenAI:</strong> <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer"><strong>platform.openai.com/api-keys</strong></a></li>
+                    <li><strong>Anthropic Claude:</strong> <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer"><strong>console.anthropic.com/settings/keys</strong></a></li>
+                    <li><strong>Google Gemini:</strong> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer"><strong>aistudio.google.com/apikey</strong></a></li>
+                  </ol>
+                </details>
+
+                <div class="row" style="margin-top:12px;">
+                  <button class="btn primary" onclick="saveAiConfig()">Save AI Config</button>
+                  <button class="btn success" onclick="testLlmConnection()">Test Connection</button>
+                </div>
+                <div id="aiCredToast" class="toast" aria-live="polite"></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: QUICK GUIDE -->
+    <section id="tab-guide" class="tab-panel" role="tabpanel">
+      <div class="grid-even">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Readiness Checklist</h2>
+              <span class="badge blue" id="guideModeBadge">Live Status</span>
+            </div>
+            <div class="sub" style="margin-bottom:10px;">Live setup status on this computer. Complete steps 1&ndash;3 once before your first run.</div>
+
+            <div class="list-item">
+              <div>
+                <strong>1. AI Model &amp; Connection</strong>
+                <div class="sub" id="guideLlmDesc">Checking local Ollama or cloud provider&hellip;</div>
+              </div>
+              <span class="badge" id="guideStepLlm">Checking&hellip;</span>
+            </div>
+
+            <div class="list-item">
+              <div>
+                <strong>2. Your Resume &amp; Profile</strong>
+                <div class="sub">Upload your CV in Files &amp; Setup (or test with <code>examples/sample_cv.md</code>) and click <strong>Read Files into Profile</strong>.</div>
+              </div>
+              <div class="row" style="gap:6px; flex-wrap:wrap;">
+                <span class="badge" id="guideStepProfile">Checking&hellip;</span>
+                <button class="btn xs" onclick="activateTab('studio')">Open Files</button>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div>
+                <strong>3. Saved Answers &amp; Filters</strong>
+                <div class="sub">Review your years of experience, timezone, work authorization, target roles, and locations so forms stay accurate.</div>
+              </div>
+              <button class="btn xs" onclick="activateTab('qabank')">Review Answers</button>
+            </div>
+
+            <div class="list-item">
+              <div>
+                <strong>4. Email Draft Delivery</strong>
+                <div class="sub" id="guideMailDesc">Saves local <code>.eml</code> files automatically, or connect a Gmail App Password for direct <code>Drafts</code>.</div>
+              </div>
+              <div class="row" style="gap:6px; flex-wrap:wrap;">
+                <span class="badge" id="guideStepMail">Checking&hellip;</span>
+                <button class="btn xs" onclick="activateTab('studio')">Setup</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Quick-Start Steps</h2>
+            </div>
+            <ol style="margin:4px 0 0 18px; padding:0; line-height:1.68; max-width:64ch;">
+              <li>Upload your resume in <strong>Files &amp; Setup</strong> and click <strong>Read Files into Profile</strong>.</li>
+              <li>Optionally connect your GitHub username and import projects (including private ones if you added a token) so answers draw from your real work.</li>
+              <li>Double-check your years of experience, timezone, and preferred roles under <strong>Saved Answers</strong>.</li>
+              <li>Head to <strong>Apply &amp; Search</strong>, choose <em>Search Job Boards &amp; Apply</em> or paste a URL into <em>Apply to One Job Link</em>, and click <strong>Start Run</strong>.</li>
+              <li>Review the pre-filled Chrome tabs and your email Drafts before sending anything yourself.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>Workflow Modes</h2>
+            </div>
+
+            <div class="list-item" style="align-items:flex-start;">
+              <div>
+                <strong>Search Job Boards &amp; Apply</strong> <span class="badge blue">hunt</span>
+                <div class="sub" style="margin-top:4px; max-width:62ch;">Collects open job boards and direct career pages, filters out geo-locked or mismatched roles, drafts outreach emails, tailors your resume, and leaves matching application tabs open for your review.</div>
+              </div>
+            </div>
+
+            <div class="list-item" style="align-items:flex-start;">
+              <div>
+                <strong>Apply to One Job Link</strong> <span class="badge green">fill_url</span>
+                <div class="sub" style="margin-top:4px; max-width:62ch;">Paste a single job link (and optional contact email) to build a tailored CV PDF, write a matching cover letter PDF, draft an outreach email if checked, and pre-fill the application form if present.</div>
+              </div>
+            </div>
+
+            <div class="list-item" style="align-items:flex-start;">
+              <div>
+                <strong>Browse a Career Site</strong> <span class="badge">browse</span>
+                <div class="sub" style="margin-top:4px; max-width:62ch;">Guides the browser step by step using your instructions when navigating custom career portals without a direct form URL.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Good to Know</h2>
+            </div>
+            <ul style="margin:4px 0 0 18px; padding:0; line-height:1.68; max-width:64ch;">
+              <li><strong>Single Model vs. 2-Stage:</strong> Use <em>Single Model</em> on laptops or lower-VRAM GPUs to avoid reloading models mid-run. Models marked <code>[thinking - large]</code> may spill into system RAM on smaller GPUs.</li>
+              <li><strong>Human Review Built In:</strong> Outreach always saves as Drafts without sending, forms pause before submitting unless Auto-submit is checked, and CAPTCHAs are never bypassed.</li>
+              <li><strong>Natural Writing Check:</strong> Drafts and long form answers are checked to stay grounded in your real experience and timezone.</li>
+              <li><strong>Terminal Shortcuts:</strong> Run <code>make doctor</code> for a quick health check, <code>make review</code> to open saved application tabs, and <code>make followups</code> to prepare follow-up drafts.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="bpReviewModal" class="bp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bpModalTitle" onclick="if (event.target === this) closeBpModal()">
+    <div class="bp-modal">
+      <div class="bp-modal-head">
+        <div>
+          <strong id="bpModalTitle" style="font-size:0.98rem;">Review &amp; Compare CV Blueprints</strong>
+          <div class="sub" id="bpModalSub">Switch blueprints below to see your CV rendered before generating.</div>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button class="btn sm" id="bpModalToggleTexBtn" type="button" onclick="toggleModalTex()">View .tex</button>
+          <button class="btn sm primary" type="button" onclick="closeBpModal()">Use This Blueprint</button>
+          <button class="btn sm ghost" type="button" onclick="closeBpModal()">Close</button>
+        </div>
+      </div>
+      <div id="bpModalTabs" class="bp-modal-tabs"></div>
+      <div class="bp-modal-body">
+        <iframe id="bpModalFrame" class="bp-modal-frame" sandbox="allow-same-origin" title="Full-size CV Blueprint Preview"></iframe>
+        <pre id="bpModalTex" class="log-box" style="display:none; height:600px; margin:0; white-space:pre-wrap; overflow-wrap:anywhere;"></pre>
+      </div>
+    </div>
+  </div>
+
+<script>
+let currentProfile = {};
+let currentWatchlist = [];
+let currentJobFilter = '';
+let currentIncRej = false;
+let cachedJobs = [];
+let cachedLogs = [];
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function api(url, opts) {
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || data.message || ('HTTP ' + res.status));
+  return data;
+}
+
+function setToast(id, msg, isErr = false) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'toast' + (isErr ? ' err' : '');
+}
+
+// Theme switcher (dark default, persistent)
+function applyTheme(theme) {
+  const t = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  const icon = document.getElementById('themeIcon');
+  if (icon) {
+    icon.innerHTML = t === 'light'
+      ? '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+      : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+  }
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  const next = cur === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('ljs_theme', next); } catch (e) {}
+  applyTheme(next);
+}
+try {
+  const savedTheme = localStorage.getItem('ljs_theme');
+  if (savedTheme) applyTheme(savedTheme);
+} catch (e) {}
+
+// Tab switching + URL hash sync + keyboard arrow support
+function activateTab(t, pushHash = true) {
+  const btns = Array.from(document.querySelectorAll('nav.tabs button[data-tab]'));
+  const targetBtn = btns.find(b => b.getAttribute('data-tab') === t) || btns[0];
+  if (!targetBtn) return;
+  const tabName = targetBtn.getAttribute('data-tab');
+  btns.forEach(b => {
+    const active = b === targetBtn;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('tab-' + tabName);
+  if (panel) panel.classList.add('active');
+  if (pushHash && location.hash !== '#' + tabName) {
+    history.replaceState(null, '', '#' + tabName);
+  }
+  if (tabName === 'pipeline') loadJobs(currentJobFilter, currentIncRej);
+  if (tabName === 'qabank') { loadQaBank(); loadWatchlist(); }
+  if (tabName === 'studio') { loadDocuments(); setTimeout(scaleBpFrame, 40); }
+}
+
+const tabBtns = Array.from(document.querySelectorAll('nav.tabs button[data-tab]'));
+tabBtns.forEach((btn, idx) => {
+  btn.addEventListener('click', () => activateTab(btn.getAttribute('data-tab')));
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length;
+      tabBtns[nextIdx].focus();
+      activateTab(tabBtns[nextIdx].getAttribute('data-tab'));
+    }
+  });
+});
+
+function presetSources(mode) {
+  const safeSet = new Set(['local_country', 'ats_boards', 'hn_hiring', 'himalayas', 'jobicy', 'weworkremotely', 'remoteok', 'lobsters', 'remotive']);
+  document.querySelectorAll('#sourceChecks input[type="checkbox"]').forEach(c => {
+    if (mode === 'all') c.checked = true;
+    else if (mode === 'none') c.checked = false;
+    else c.checked = safeSet.has(c.value);
+  });
+  updateSourcesCount();
+}
+
+function updateSourcesCount() {
+  const n = document.querySelectorAll('#sourceChecks input[type="checkbox"]:checked').length;
+  const b = document.getElementById('sourcesCountBadge');
+  if (b) {
+    b.textContent = `${n} active`;
+    b.className = 'badge ' + (n > 0 ? 'blue' : '');
+  }
+}
+
+function syncRunModeUi() {
+  const mode = (document.getElementById('runMode') || {}).value || 'hunt';
+  const urlWrap = document.getElementById('urlFieldsWrap');
+  const emailWrap = document.getElementById('targetEmailWrap');
+  const maxWrap = document.getElementById('maxLeadsWrap');
+  const goalWrap = document.getElementById('goalWrap');
+  const srcDrawer = document.getElementById('sourcesDrawer');
+  const urlLabel = document.querySelector('label[for="startUrl"]');
+  const goalLabel = document.querySelector('label[for="goalInput"]');
+  if (urlWrap) urlWrap.style.display = (mode === 'fill_url' || mode === 'browse') ? 'block' : 'none';
+  if (emailWrap) emailWrap.style.display = (mode === 'fill_url') ? 'block' : 'none';
+  if (maxWrap) maxWrap.style.display = (mode === 'hunt') ? 'block' : 'none';
+  if (srcDrawer) srcDrawer.style.display = (mode === 'hunt') ? 'block' : 'none';
+  if (goalWrap) goalWrap.style.display = (mode === 'fill_url') ? 'none' : 'block';
+  if (urlLabel) urlLabel.textContent = mode === 'fill_url' ? 'Job Posting URL' : 'Starting Website URL';
+  if (goalLabel) goalLabel.textContent = mode === 'browse' ? 'What should the agent do on this site?' : 'What roles are you looking for?';
+}
+
+function updateModelSummary() {
+  const provSel = document.getElementById('llmProvider');
+  const smSel = document.getElementById('structModel');
+  const b = document.getElementById('modelSummaryBadge');
+  if (!b) return;
+  const pTxt = provSel && provSel.selectedIndex >= 0 ? provSel.options[provSel.selectedIndex].textContent : 'Auto';
+  const shortProv = pTxt.replace(/^Local\s+/, '').replace(/\s*\(.*\)$/, '');
+  const mTxt = smSel && smSel.value ? smSel.value.replace(/:latest$/, '') : 'Auto';
+  b.textContent = `${shortProv} · ${mTxt}`;
+}
+
+function toggleAutoSubmitWarn() {
+  const chk = document.getElementById('optAutoSubmit');
+  const warn = document.getElementById('autoSubmitWarn');
+  const badge = document.getElementById('routingBadge');
+  if (warn && chk) warn.classList.toggle('show', chk.checked);
+  if (badge && chk) {
+    badge.textContent = chk.checked ? 'Auto-Submit ON' : 'Safe Mode';
+    badge.className = 'badge ' + (chk.checked ? 'red' : 'blue');
+  }
+}
+
+async function onProviderChange() {
+  const prov = (document.getElementById('llmProvider') || {}).value || 'ollama';
+  await loadConfig(prov);
+}
+
+async function loadConfig(overrideProvider = '') {
+  try {
+    const qs = overrideProvider ? `?provider=${encodeURIComponent(overrideProvider)}` : '';
+    const cfg = await api('/api/config' + qs);
+    const activeProv = cfg.provider || 'ollama';
+    const provSel = document.getElementById('llmProvider');
+    if (provSel) provSel.value = activeProv;
+
+    const pMeta = (cfg.providers || []).find(p => p.id === activeProv);
+    const pLabel = pMeta ? pMeta.label : activeProv;
+
+    const ep = document.getElementById('pillEndpoint');
+    ep.innerHTML = `<span class="status-dot" aria-hidden="true"></span><span>${cfg.endpoint_ok ? `${pLabel} OK (${cfg.active_models.length})` : `${pLabel}: ${cfg.endpoint_err ? 'Setup needed' : 'Offline'}`}</span>`;
+    ep.className = 'pill ' + (cfg.endpoint_ok ? 'ok' : 'err');
+
+    const hint = document.getElementById('providerHint');
+    const modelDrawer = document.getElementById('modelDrawer');
+    if (hint) {
+      if (pMeta && pMeta.requires_key && !pMeta.key_set) {
+        hint.style.display = 'block';
+        hint.innerHTML = `<span style="color:var(--warn-text);">API key needed for <strong>${esc(pLabel)}</strong>.</span> <a href="#studio" onclick="openStudioTab(); return false;">Add your API key in Files &amp; Setup &rarr;</a>`;
+        if (modelDrawer) modelDrawer.open = true;
+      } else if (cfg.endpoint_err && activeProv !== 'ollama') {
+        hint.style.display = 'block';
+        hint.innerHTML = `<span style="color:var(--warn-text);">${esc(pLabel)} check: ${esc(cfg.endpoint_err)}</span>`;
+        if (modelDrawer) modelDrawer.open = true;
+      } else {
+        hint.style.display = 'none';
+        hint.textContent = '';
+      }
+    }
+
+    document.getElementById('pillPacing').textContent = `${cfg.pacing.today} / ${cfg.pacing.daily_limit} drafts today`;
+    document.getElementById('pillTelem').textContent = `${cfg.telemetry.calls} calls`;
+
+    document.getElementById('modelMode').value = overrideProvider
+      ? (cfg.recommended.recommended_mode || (activeProv === 'ollama' ? 'single' : 'batched'))
+      : (cfg.model_mode || (activeProv === 'ollama' ? 'single' : 'batched'));
+    const models = (cfg.active_models && cfg.active_models.length) ? cfg.active_models : cfg.disk_models;
+    const infoMap = {};
+    ((cfg.recommended && cfg.recommended.models_info) || []).forEach(mi => { infoMap[mi.name] = mi; });
+    const fillSelect = (id, selected) => {
+      const sel = document.getElementById(id);
+      sel.innerHTML = '';
+      models.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        const mi = infoMap[m];
+        const heavy = mi && (mi.recommended_role === 'heavy_cpu_spill' || mi.recommended_role === 'avoid_low_vram' || mi.recommended_role === 'avoid_4gb_gpu');
+        const tag = mi && mi.supports_thinking ? (heavy ? ' [thinking - large]' : ' [thinking]') : '';
+        opt.textContent = m + tag;
+        if (m === selected) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    };
+    fillSelect('structModel', cfg.recommended.struct_model);
+    fillSelect('writerModel', cfg.recommended.writer_model);
+    updateModelSummary();
+
+    if (cfg.candidate_country) {
+      document.getElementById('lblLocalCountry').textContent = `Local Country ATS (${cfg.candidate_country})`;
+    }
+    if (Array.isArray(cfg.cv_blueprints)) {
+      cvBlueprints = cfg.cv_blueprints;
+      activeCvBlueprint = cfg.active_cv_blueprint || 'jakes_resume';
+      renderCvBlueprintPicker(cfg.latex_compiler);
+      loadLiveBlueprintPreview(activeCvBlueprint);
+    }
+    const hw = cfg.hardware || {};
+    const hwSub = document.getElementById('hardwareSub');
+    if (hwSub) {
+      const hwPart = activeProv === 'ollama'
+        ? `${hw.gpu_name || 'Local'}${hw.effective_vram_gb ? ' (' + hw.effective_vram_gb + ' GB)' : ''}`
+        : `${pLabel} Cloud`;
+      hwSub.textContent = `${hwPart} · Drafts: ${(cfg.email_mode || 'eml').toUpperCase()}`;
+    }
+
+    const ob = document.getElementById('onboardBanner');
+    const recPull = hw.recommended_pull_model || (cfg.recommended && cfg.recommended.struct_model) || 'qwen2.5:3b';
+    const hasModels = (cfg.active_models && cfg.active_models.length > 0);
+    const gLlm = document.getElementById('guideStepLlm');
+    const gLlmDesc = document.getElementById('guideLlmDesc');
+    if (gLlm) {
+      gLlm.textContent = (cfg.endpoint_ok && hasModels) ? 'Ready' : (cfg.endpoint_ok ? 'Pull Model' : 'Setup Needed');
+      gLlm.className = 'badge ' + ((cfg.endpoint_ok && hasModels) ? 'green' : 'amber');
+    }
+    if (gLlmDesc) {
+      gLlmDesc.textContent = cfg.endpoint_ok
+        ? `Connected via ${pLabel} (${cfg.base_url}) — ${cfg.active_models.length} model(s), default: ${cfg.recommended.struct_model}.`
+        : `${pLabel} offline or missing API key (${cfg.base_url}). Start Ollama or configure a Cloud AI key in Studio.`;
+    }
+    const gProf = document.getElementById('guideStepProfile');
+    if (gProf) {
+      gProf.textContent = cfg.onboarding_needed ? 'Needs CV' : 'Loaded';
+      gProf.className = 'badge ' + (cfg.onboarding_needed ? 'amber' : 'green');
+    }
+    const gMail = document.getElementById('guideStepMail');
+    if (gMail) {
+      const m = (cfg.email_mode || 'eml').toUpperCase();
+      gMail.textContent = `Mode: ${m}`;
+      gMail.className = 'badge ' + (m === 'GMAIL' || m === 'IMAP' ? 'green' : 'blue');
+    }
+    const gBadge = document.getElementById('guideModeBadge');
+    if (gBadge) gBadge.textContent = activeProv === 'ollama' ? (hw.tier_label || 'Local') : pLabel;
+
+    const pullBtn = document.getElementById('btnPullRec');
+    if (cfg.onboarding_needed || !hasModels) {
+      ob.classList.add('show');
+      document.getElementById('onboardTitle').textContent = cfg.onboarding_needed
+        ? `First-Run Setup — ${hw.tier_label || 'Local Hardware'}`
+        : `Ready on ${hw.tier_label || 'Local Hardware'} (Draft mode: ${(cfg.email_mode || 'eml').toUpperCase()})`;
+      document.getElementById('onboardDesc').textContent =
+        `Provider: ${pLabel} | Mode: ${cfg.model_mode} | Browsers: ${(cfg.browsers || []).join(', ') || 'Bundled Chromium'} | Email Drafts: ${(cfg.email_mode || 'eml').toUpperCase()}`;
+      if (activeProv === 'ollama' && cfg.endpoint_ok && !hasModels) {
+        pullBtn.style.display = 'inline-flex';
+        pullBtn.textContent = `Pull ${recPull}`;
+        pullBtn.dataset.model = recPull;
+      } else {
+        pullBtn.style.display = 'none';
+      }
+    } else {
+      ob.classList.remove('show');
+    }
+  } catch (e) {
+    const ep = document.getElementById('pillEndpoint');
+    ep.innerHTML = '<span class="status-dot" aria-hidden="true"></span><span>Config Error</span>';
+    ep.className = 'pill err';
+  }
+}
+
+function openStudioTab() {
+  activateTab('studio');
+}
+
+async function pullRecommendedModel() {
+  const btn = document.getElementById('btnPullRec');
+  const model = btn.dataset.model || 'qwen2.5:3b';
+  btn.disabled = true;
+  btn.textContent = `Pulling ${model}…`;
+  try {
+    await api('/api/ollama/pull', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ model }),
+    });
+    await loadConfig();
+  } catch (e) {
+    setToast('missionToast', 'Pull error: ' + e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderLogBox() {
+  const logBox = document.getElementById('logBox');
+  if (!logBox) return;
+  if (!cachedLogs.length) {
+    logBox.textContent = 'Ready. Click "Start Mission" to begin.';
+    return;
+  }
+  const mode = (document.getElementById('logFilterSelect') || {}).value || 'all';
+  const filtered = cachedLogs.filter(l => {
+    const txt = l.text || l.msg || '';
+    if (mode === 'errors') return l.level === 'ERROR' || l.level === 'PAUSE';
+    if (mode === 'think') return l.level === 'STEP' || l.level === 'DONE' || txt.includes('[THINK]');
+    return true;
+  });
+  if (!filtered.length) {
+    logBox.textContent = 'No log lines match the selected filter.';
+    return;
+  }
+  logBox.innerHTML = filtered.map(l => {
+    const txt = l.text || l.msg || '';
+    const isThink = txt.includes('[THINK]');
+    const cls = isThink ? 'log-THINK' : ('log-' + esc(l.level));
+    return `<div class="log-line ${cls}">[${esc(l.ts)}] [${esc(l.level)}] ${esc(txt)}</div>`;
+  }).join('');
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+function copyLogs() {
+  const text = cachedLogs.map(l => `[${l.ts}] [${l.level}] ${l.text || l.msg || ''}`).join('\n');
+  if (navigator.clipboard && text) {
+    navigator.clipboard.writeText(text).then(() => setToast('missionToast', 'Copied execution log to clipboard.')).catch(() => {});
+  }
+}
+
+async function pollStatus() {
+  try {
+    const st = await api('/api/status');
+    const ps = document.getElementById('pillState');
+    const dotCls = st.state === 'running' ? 'status-dot pulsing' : 'status-dot';
+    const rawState = String(st.state || 'idle');
+    const stateLabel = rawState.charAt(0).toUpperCase() + rawState.slice(1);
+    ps.innerHTML = `<span class="${dotCls}" aria-hidden="true"></span><span>${esc(stateLabel)}</span>`;
+    ps.className = 'pill ' + (st.state === 'running' ? 'ok' : (st.state === 'paused' ? 'warn' : ''));
+    if (st.telemetry) {
+      document.getElementById('pillTelem').textContent =
+        `${st.telemetry.calls} calls` +
+        (st.telemetry.last_gen_tps ? ` · ${st.telemetry.last_gen_tps} t/s` : '');
+    }
+    const banner = document.getElementById('pauseBanner');
+    if (st.state === 'paused') {
+      banner.classList.add('show');
+      document.getElementById('pauseText').textContent = `[${st.pause_kind}] ${st.pause_message}`;
+      const rlist = (st.ready_tabs || []).map(t => `<div>&bull; <a href="${esc(t.url)}" target="_blank">${esc(t.label)}</a></div>`).join('');
+      document.getElementById('readyTabsList').innerHTML = rlist;
+    } else {
+      banner.classList.remove('show');
+    }
+    const prog = document.getElementById('liveProgress');
+    if (st.logs && st.logs.length) {
+      cachedLogs = st.logs;
+      const last = st.logs[st.logs.length - 1];
+      const lastText = last.text || last.msg || '';
+      prog.innerHTML = `<span>${st.state === 'running'
+        ? `Running (${st.logs.length} updates) — [${esc(last.ts)}] ${esc(lastText)}`
+        : `${esc(stateLabel)} — [${esc(last.ts)}] ${esc(lastText)}`}</span>`;
+      renderLogBox();
+    }
+  } catch (e) {}
+}
+
+async function startAgent() {
+  const sources = Array.from(document.querySelectorAll('#sourceChecks input:checked')).map(c => c.value);
+  const body = {
+    mode: document.getElementById('runMode').value,
+    provider: (document.getElementById('llmProvider') || {}).value || '',
+    model_mode: document.getElementById('modelMode').value,
+    model: document.getElementById('structModel').value,
+    writer_model: document.getElementById('writerModel').value,
+    goal: document.getElementById('goalInput').value,
+    start_url: document.getElementById('startUrl').value,
+    target_email: (document.getElementById('targetEmail') || {}).value || '',
+    max_leads: parseInt(document.getElementById('maxLeads').value || '6', 10),
+    sources,
+    draft_emails: document.getElementById('optDraft').checked,
+    fill_forms: document.getElementById('optFill').checked,
+    make_cover_letter: (document.getElementById('optCoverLetter') || {checked: true}).checked,
+    attach_cv_on_cold: document.getElementById('optColdCv').checked,
+    form_thinking: document.getElementById('optFormThink').checked,
+    auto_submit: document.getElementById('optAutoSubmit').checked,
+    cv_blueprint: activeCvBlueprint,
+  };
+  const btn = document.getElementById('btnStartMission');
+  if (btn) btn.disabled = true;
+  try {
+    const r = await api('/api/start', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+    setToast('missionToast', `Started (${r.routing.mode}: ${r.routing.struct_model} -> ${r.routing.writer_model})`);
+    pollStatus();
+  } catch (e) {
+    setToast('missionToast', 'Error: ' + e.message, true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function stopAgent() { await api('/api/stop', { method: 'POST' }); pollStatus(); }
+async function resumeAgent() { await api('/api/resume', { method: 'POST' }); pollStatus(); }
+async function openChromeLogin() {
+  const r = await api('/api/login', { method: 'POST' });
+  setToast('missionToast', r.message);
+}
+
+function renderJobsTable() {
+  const tbody = document.getElementById('jobsTableBody');
+  const q = ((document.getElementById('jobSearchInput') || {}).value || '').trim().toLowerCase();
+  const filtered = cachedJobs.filter(j => {
+    if (!q) return true;
+    const blob = [j.company, j.title, j.source, j.location_raw, j.status, j.rejection_reason, (j.emails || []).join(' ')].join(' ').toLowerCase();
+    return blob.includes(q);
+  });
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="sub" style="padding:18px 12px;">No matching jobs in this view yet. Run a hunt or adjust the search filter.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(j => {
+    const link = j.apply_url || j.url || '';
+    const emails = (j.emails || []).slice(0, 2).join(', ');
+    const atsBadge = j.ats_score_pct > 0 ? `<span class="badge blue">ATS ${Math.round(j.ats_score_pct)}%</span>` : '';
+    const humBadge = j.humanize_score > 0 ? `<span class="badge green">Hum ${j.humanize_score}</span>` : '';
+    const statusCls = j.status === 'submitted' || j.status === 'drafted' ? 'green' : (j.status === 'ready_to_submit' ? 'amber' : (j.status === 'filtered_out' ? 'red' : 'blue'));
+    return `<tr>
+      <td>
+        <strong>${esc(j.company)}</strong><br/>
+        ${link ? `<a href="${esc(link)}" target="_blank">${esc(j.title)}</a>` : esc(j.title)}
+        ${emails ? `<div class="sub">${esc(emails)}</div>` : ''}
+      </td>
+      <td><span class="badge">${esc(j.source)}</span><div class="sub" style="margin-top:3px;">${esc(j.location_raw || '')}</div></td>
+      <td>
+        <span class="badge">${j.fit_score}/10</span> ${atsBadge} ${humBadge}
+        <div class="sub" style="margin-top:3px;">${esc((j.fit_reason || '').slice(0, 90))}</div>
+      </td>
+      <td>
+        <span class="badge ${statusCls}">${esc(j.status)}</span>
+        ${j.rejection_reason ? `<div class="sub" style="color:var(--danger-text); margin-top:3px;">${esc(j.rejection_reason)}</div>` : ''}
+      </td>
+      <td>
+        <div class="row" style="gap:5px;">
+          ${link ? `<button class="btn xs" onclick="fillJobUrl('${esc(link)}')">Fill Form</button>` : ''}
+          <button class="btn xs" onclick="tailorJobCv('${esc(j.id)}')">ATS CV</button>
+          ${emails ? `<button class="btn xs" onclick="draftJobEmail('${esc(j.id)}')">Draft Mail</button>` : ''}
+          <button class="btn xs success" onclick="setJobStatus('${esc(j.id)}','submitted')">Submitted</button>
+          ${emails ? `<button class="btn xs warn" onclick="draftJobFollowup('${esc(j.id)}')">Follow-Up</button>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function loadJobs(statusFilter = '', includeRejected = false) {
+  currentJobFilter = statusFilter;
+  currentIncRej = includeRejected;
+  document.querySelectorAll('#pipelineFilterBtns button[data-filter]').forEach(b => {
+    b.classList.toggle('filter-active', b.getAttribute('data-filter') === statusFilter);
+  });
+  try {
+    const url = `/api/jobs?status=${encodeURIComponent(statusFilter)}&include_rejected=${includeRejected ? '1' : '0'}`;
+    const data = await api(url);
+    const st = data.stats || {};
+    const bs = st.by_status || {};
+    document.getElementById('kpiTotal').textContent = st.total_jobs || 0;
+    document.getElementById('kpiReady').textContent = bs.ready_to_submit || 0;
+    document.getElementById('kpiDrafted').textContent = bs.drafted || 0;
+    document.getElementById('kpiQueued').textContent = bs.queued || 0;
+    document.getElementById('kpiSubmitted').textContent = bs.submitted || 0;
+    document.getElementById('kpiFiltered').textContent = bs.filtered_out || 0;
+    document.getElementById('kpiDue').textContent = data.followups_due_count || 0;
+    document.getElementById('pipelineStats').textContent = `Showing ${(data.jobs || []).length} loaded rows`;
+    cachedJobs = data.jobs || [];
+    renderJobsTable();
+  } catch (e) {
+    setToast('jobsToast', 'Error loading jobs: ' + e.message, true);
+  }
+}
+
+async function fillJobUrl(url) {
+  document.getElementById('runMode').value = 'fill_url';
+  document.getElementById('startUrl').value = url;
+  activateTab('mission');
+  await startAgent();
+}
+
+async function setJobStatus(id, status) {
+  await api('/api/jobs/status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id, status }) });
+  setToast('jobsToast', `Updated job status -> ${status}`);
+  loadJobs(currentJobFilter, currentIncRej);
+}
+
+async function tailorJobCv(id) {
+  setToast('jobsToast', 'Tailoring ATS-verified CV PDF…');
+  try {
+    const r = await api('/api/jobs/tailor', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        id,
+        provider: (document.getElementById('llmProvider') || {}).value || '',
+        model_mode: document.getElementById('modelMode').value,
+        model: document.getElementById('structModel').value,
+        writer_model: document.getElementById('writerModel').value,
+      }),
+    });
+    const jt = document.getElementById('jobsToast');
+    jt.className = 'toast';
+    jt.innerHTML = `Created <a href="${esc(r.url)}" target="_blank">${esc(r.filename)}</a> (ATS ${Math.round(r.ats_score_pct)}%, Humanize ${r.humanize_score}/100)`;
+    loadJobs(currentJobFilter, currentIncRej);
+  } catch (e) {
+    setToast('jobsToast', 'Error: ' + e.message, true);
+  }
+}
+
+async function draftJobEmail(id) {
+  setToast('jobsToast', 'Generating MX-checked humanized draft…');
+  try {
+    const r = await api('/api/jobs/draft', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        id,
+        provider: (document.getElementById('llmProvider') || {}).value || '',
+        model_mode: document.getElementById('modelMode').value,
+        model: document.getElementById('structModel').value,
+        writer_model: document.getElementById('writerModel').value,
+        attach_cv_on_cold: document.getElementById('optColdCv').checked,
+      }),
+    });
+    setToast('jobsToast', `${r.message} (Humanize ${r.humanize_score}/100)`);
+    loadJobs(currentJobFilter, currentIncRej);
+    loadConfig();
+  } catch (e) {
+    setToast('jobsToast', 'Error: ' + e.message, true);
+  }
+}
+
+async function draftJobFollowup(id) {
+  setToast('jobsToast', 'Generating humanized follow-up draft…');
+  try {
+    const r = await api('/api/jobs/followup', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        id,
+        provider: (document.getElementById('llmProvider') || {}).value || '',
+        model_mode: document.getElementById('modelMode').value,
+        model: document.getElementById('structModel').value,
+        writer_model: document.getElementById('writerModel').value,
+      }),
+    });
+    setToast('jobsToast', `${r.message} (Humanize ${r.humanize_score}/100)`);
+    loadJobs(currentJobFilter, currentIncRej);
+  } catch (e) {
+    setToast('jobsToast', 'Error: ' + e.message, true);
+  }
+}
+
+async function loadQaBank() {
+  const qa = await api('/api/qa-bank');
+  document.getElementById('qaYoe').value = qa.years_of_experience_num ?? 2;
+  document.getElementById('qaTz').value = qa.timezone || 'UTC';
+  document.getElementById('qaCity').value = qa.current_city || '';
+  document.getElementById('qaCountry').value = qa.country || '';
+  document.getElementById('qaNotice').value = qa.notice_period || '';
+  document.getElementById('qaSalary').value = qa.salary_expectation_usd || '';
+  document.getElementById('qaAuth').value = qa.work_authorization || '';
+  document.getElementById('qaLangs').value = qa.languages_spoken || '';
+  document.getElementById('qaSponsor').checked = !!qa.needs_visa_sponsorship;
+  document.getElementById('qaRelocate').checked = !!qa.willing_to_relocate;
+  document.getElementById('qaProud').value = qa.proud_project_story || '';
+  document.getElementById('qaRemote').value = qa.why_remote_story || '';
+
+  currentProfile = await api('/api/profile');
+  const c = currentProfile.criteria || {};
+  document.getElementById('critRoles').value = (c.target_roles || []).join(', ');
+  document.getElementById('critMust').value = (c.must_match_any || []).join(', ');
+  document.getElementById('critExclude').value = (c.exclude_keywords || []).join(', ');
+  document.getElementById('critLocs').value = (c.allowed_locations || []).join(', ');
+  document.getElementById('critMaxYoe').value = c.max_years_required ?? 5;
+  document.getElementById('critMinScore').value = c.min_fit_score ?? 7;
+}
+
+async function saveQaBank() {
+  setToast('qaToast', 'Saving QA Memory Bank…');
+  try {
+    const existing = await api('/api/qa-bank');
+    const payload = {
+      ...existing,
+      years_of_experience_num: parseInt(document.getElementById('qaYoe').value || '2', 10),
+      timezone: document.getElementById('qaTz').value.trim(),
+      current_city: document.getElementById('qaCity').value.trim(),
+      country: document.getElementById('qaCountry').value.trim(),
+      notice_period: document.getElementById('qaNotice').value.trim(),
+      salary_expectation_usd: document.getElementById('qaSalary').value.trim(),
+      work_authorization: document.getElementById('qaAuth').value.trim(),
+      languages_spoken: document.getElementById('qaLangs').value.trim(),
+      needs_visa_sponsorship: document.getElementById('qaSponsor').checked,
+      willing_to_relocate: document.getElementById('qaRelocate').checked,
+      proud_project_story: document.getElementById('qaProud').value.trim(),
+      why_remote_story: document.getElementById('qaRemote').value.trim(),
+    };
+    await api('/api/qa-bank', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+    setToast('qaToast', 'QA Memory Bank saved.');
+  } catch (e) {
+    setToast('qaToast', 'Error: ' + e.message, true);
+  }
+}
+
+async function saveCriteria() {
+  setToast('critToast', 'Saving criteria…');
+  try {
+    const splitCsv = s => s.split(',').map(x => x.trim()).filter(Boolean);
+    currentProfile.criteria = {
+      ...(currentProfile.criteria || {}),
+      target_roles: splitCsv(document.getElementById('critRoles').value),
+      must_match_any: splitCsv(document.getElementById('critMust').value),
+      exclude_keywords: splitCsv(document.getElementById('critExclude').value),
+      allowed_locations: splitCsv(document.getElementById('critLocs').value),
+      max_years_required: parseInt(document.getElementById('critMaxYoe').value || '5', 10),
+      min_fit_score: parseInt(document.getElementById('critMinScore').value || '7', 10),
+    };
+    await api('/api/profile', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(currentProfile) });
+    setToast('critToast', 'Criteria saved.');
+  } catch (e) {
+    setToast('critToast', 'Error: ' + e.message, true);
+  }
+}
+
+async function loadWatchlist() {
+  const data = await api('/api/watchlist');
+  currentWatchlist = data.watchlist || [];
+  document.getElementById('watchlistBox').innerHTML = currentWatchlist.map((w, i) => `
+    <div class="list-item">
+      <span><span class="badge blue">${esc(w.ats)}</span> <strong>${esc(w.company)}</strong> <span class="sub">(${esc(w.slug)})</span></span>
+      <button class="btn xs danger" onclick="removeWatchlist(${i})">Remove</button>
+    </div>
+  `).join('') || '<div class="sub">No watchlist entries yet. Add a Greenhouse, Lever, or Ashby board slug above.</div>';
+}
+
+async function addWatchlistEntry() {
+  const ats = document.getElementById('wlAts').value;
+  const slug = document.getElementById('wlSlug').value.trim().toLowerCase();
+  const company = document.getElementById('wlComp').value.trim() || slug;
+  if (!slug) return;
+  currentWatchlist.unshift({ ats, slug, company });
+  await api('/api/watchlist', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ watchlist: currentWatchlist }) });
+  document.getElementById('wlSlug').value = '';
+  document.getElementById('wlComp').value = '';
+  loadWatchlist();
+}
+
+async function removeWatchlist(idx) {
+  currentWatchlist.splice(idx, 1);
+  await api('/api/watchlist', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ watchlist: currentWatchlist }) });
+  loadWatchlist();
+}
+
+async function loadDocuments() {
+  const d = await api('/api/documents');
+  document.getElementById('uploadedList').innerHTML = (d.uploaded || []).map(u => `
+    <div class="list-item">
+      <div style="min-width:0;">
+        <span class="badge blue">${esc(u.role)}</span>
+        <a href="${esc(u.url)}" target="_blank"><strong>${esc(u.filename)}</strong></a>
+        <span class="sub">(${u.extracted_chars} chars)</span>
+      </div>
+      <button class="btn xs danger" onclick="deleteDoc('${esc(u.id)}')">Delete</button>
+    </div>
+  `).join('') || '<div class="sub">No documents uploaded yet. Upload your CV PDF/TXT/MD above.</div>';
+
+  document.getElementById('generatedList').innerHTML = (d.generated || []).map(g => `
+    <div class="list-item" style="padding:5px 2px;">
+      <a href="${esc(g.url)}" target="_blank" style="overflow-wrap:anywhere; min-width:0;">${esc(g.name)}</a>
+      <div class="row" style="gap:5px; flex-wrap:nowrap;">
+        ${g.tex_url ? `<a class="badge blue" href="${esc(g.tex_url)}" target="_blank" title="Open raw LaTeX .tex source">.tex</a>` : ''}
+        <span class="badge">${g.size_kb} KB</span>
+      </div>
+    </div>
+  `).join('') || '<div class="sub">No tailored PDFs generated yet.</div>';
+
+  try {
+    currentProfile = await api('/api/profile');
+    const ghInp = document.getElementById('ghUsername');
+    if (ghInp && !ghInp.value.trim() && currentProfile.links && currentProfile.links.github) {
+      ghInp.value = currentProfile.links.github;
+    }
+    renderLearnedGithubProjects();
+  } catch (e) {}
+  await loadCredentialsStatus();
+}
+
+async function loadCredentialsStatus() {
+  try {
+    const c = await api('/api/credentials');
+    const ghBadge = document.getElementById('credGhBadge');
+    const mailBadge = document.getElementById('credMailBadge');
+    if (ghBadge) {
+      ghBadge.textContent = c.github_token_set ? `GitHub Token: ${c.github_token_masked}` : 'GitHub Token: Not Set';
+      ghBadge.className = 'badge ' + (c.github_token_set ? 'green' : '');
+    }
+    if (mailBadge) {
+      const m = (c.email_mode || 'eml').toUpperCase();
+      mailBadge.textContent = c.gmail_app_password_set ? `Draft Mode: ${m} (${c.gmail_app_password_masked})` : `Draft Mode: ${m}`;
+      mailBadge.className = 'badge ' + (m === 'GMAIL' || m === 'IMAP' ? 'green' : 'blue');
+    }
+    const addrEl = document.getElementById('credGmailAddr');
+    const nameEl = document.getElementById('credGmailName');
+    if (addrEl && !addrEl.value) addrEl.value = c.gmail_address || '';
+    if (nameEl && !nameEl.value) nameEl.value = c.gmail_display_name || '';
+    const pathEl = document.getElementById('credEnvPath');
+    if (pathEl && c.env_path) pathEl.textContent = `Target file: ${c.env_path}`;
+
+    const llmBadge = document.getElementById('credLlmBadge');
+    const pSel = document.getElementById('credLlmProvider');
+    const urlEl = document.getElementById('credLlmBaseUrl');
+    if (pSel && c.llm_provider) pSel.value = c.llm_provider;
+    if (urlEl && !urlEl.value) urlEl.value = c.llm_base_url || 'http://localhost:11434/v1';
+    if (llmBadge) {
+      llmBadge.textContent = `Provider: ${(c.llm_provider || 'ollama').toUpperCase()}`;
+    }
+    const setKeyBadge = (id, isSet, masked) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = isSet ? masked : 'Not Set';
+      el.className = 'badge ' + (isSet ? 'green' : '');
+    };
+    setKeyBadge('badgeOpenaiKey', c.openai_key_set, c.openai_key_masked);
+    setKeyBadge('badgeAnthropicKey', c.anthropic_key_set, c.anthropic_key_masked);
+    setKeyBadge('badgeGeminiKey', c.gemini_key_set, c.gemini_key_masked);
+    setKeyBadge('badgeOpenrouterKey', c.openrouter_key_set, c.openrouter_key_masked);
+    setKeyBadge('badgeGroqKey', c.groq_key_set, c.groq_key_masked);
+    setKeyBadge('badgeCustomLlmKey', c.custom_llm_key_set, c.custom_llm_key_masked);
+  } catch (e) {}
+}
+
+async function saveAiConfig() {
+  setToast('aiCredToast', 'Saving AI provider & API keys to .env…');
+  try {
+    const prov = document.getElementById('credLlmProvider').value;
+    const r = await api('/api/credentials', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        llm_provider: prov,
+        llm_base_url: document.getElementById('credLlmBaseUrl').value.trim(),
+        openai_api_key: document.getElementById('credOpenaiKey').value.trim(),
+        anthropic_api_key: document.getElementById('credAnthropicKey').value.trim(),
+        gemini_api_key: document.getElementById('credGeminiKey').value.trim(),
+        openrouter_api_key: document.getElementById('credOpenrouterKey').value.trim(),
+        groq_api_key: document.getElementById('credGroqKey').value.trim(),
+        custom_llm_api_key: document.getElementById('credCustomLlmKey').value.trim(),
+      }),
+    });
+    ['credOpenaiKey', 'credAnthropicKey', 'credGeminiKey', 'credOpenrouterKey', 'credGroqKey', 'credCustomLlmKey'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const urlEl = document.getElementById('credLlmBaseUrl');
+    if (urlEl && r.llm_base_url) urlEl.value = r.llm_base_url;
+    setToast('aiCredToast', `Saved active AI provider (${(r.llm_provider || prov).toUpperCase()}) to ${r.env_path}.`);
+    await loadCredentialsStatus();
+    await loadConfig(prov);
+  } catch (e) {
+    setToast('aiCredToast', 'Error: ' + e.message, true);
+  }
+}
+
+async function testLlmConnection() {
+  setToast('aiCredToast', 'Testing AI provider endpoint & API key…');
+  const prov = document.getElementById('credLlmProvider').value;
+  const typedKeyMap = {
+    openai: 'credOpenaiKey',
+    anthropic: 'credAnthropicKey',
+    gemini: 'credGeminiKey',
+    openrouter: 'credOpenrouterKey',
+    groq: 'credGroqKey',
+    custom: 'credCustomLlmKey',
+  };
+  const keyEl = typedKeyMap[prov] ? document.getElementById(typedKeyMap[prov]) : null;
+  try {
+    const r = await api('/api/credentials/test-llm', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        provider: prov,
+        base_url: prov === 'custom' ? document.getElementById('credLlmBaseUrl').value.trim() : '',
+        api_key: keyEl ? keyEl.value.trim() : '',
+      }),
+    });
+    setToast('aiCredToast', `${r.label} connected cleanly (${(r.models || []).length} model(s) ready).`);
+  } catch (e) {
+    setToast('aiCredToast', 'AI test failed: ' + e.message, true);
+  }
+}
+
+async function saveCredentials() {
+  setToast('credToast', 'Saving credentials to .env…');
+  try {
+    const r = await api('/api/credentials', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        github_token: document.getElementById('credGhToken').value.trim(),
+        gmail_address: document.getElementById('credGmailAddr').value.trim(),
+        gmail_display_name: document.getElementById('credGmailName').value.trim(),
+        gmail_app_password: document.getElementById('credGmailPass').value.trim(),
+      }),
+    });
+    document.getElementById('credGhToken').value = '';
+    document.getElementById('credGmailPass').value = '';
+    setToast('credToast', `Saved to ${r.env_path} (Draft mode: ${(r.email_mode || 'eml').toUpperCase()}).`);
+    await loadCredentialsStatus();
+    loadConfig();
+  } catch (e) {
+    setToast('credToast', 'Error: ' + e.message, true);
+  }
+}
+
+async function clearCredential(which) {
+  const clearMap = {
+    github: { flag: 'clear_github_token', input: 'credGhToken', toast: 'credToast' },
+    gmail_pw: { flag: 'clear_gmail_app_password', input: 'credGmailPass', toast: 'credToast' },
+    openai: { flag: 'clear_openai_key', input: 'credOpenaiKey', toast: 'aiCredToast' },
+    anthropic: { flag: 'clear_anthropic_key', input: 'credAnthropicKey', toast: 'aiCredToast' },
+    gemini: { flag: 'clear_gemini_key', input: 'credGeminiKey', toast: 'aiCredToast' },
+    openrouter: { flag: 'clear_openrouter_key', input: 'credOpenrouterKey', toast: 'aiCredToast' },
+    groq: { flag: 'clear_groq_key', input: 'credGroqKey', toast: 'aiCredToast' },
+    custom_llm: { flag: 'clear_custom_llm_key', input: 'credCustomLlmKey', toast: 'aiCredToast' },
+  };
+  const cfg = clearMap[which] || clearMap.gmail_pw;
+  try {
+    const r = await api('/api/credentials', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ [cfg.flag]: true }),
+    });
+    const el = document.getElementById(cfg.input);
+    if (el) el.value = '';
+    setToast(cfg.toast, `Cleared from ${r.env_path}.`);
+    await loadCredentialsStatus();
+    loadConfig();
+  } catch (e) {
+    setToast(cfg.toast, 'Error: ' + e.message, true);
+  }
+}
+
+async function testGmailLogin() {
+  setToast('credToast', 'Testing Gmail IMAP login & saving sample draft…');
+  try {
+    const r = await api('/api/credentials/test-gmail', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        gmail_address: document.getElementById('credGmailAddr').value.trim(),
+        gmail_display_name: document.getElementById('credGmailName').value.trim(),
+        gmail_app_password: document.getElementById('credGmailPass').value.trim(),
+        create_test_draft: true,
+      }),
+    });
+    document.getElementById('credGmailPass').value = '';
+    const extra = r.test_draft_created
+      ? `Sample test draft saved inside ${r.drafts_folder} (check Gmail Drafts; nothing was sent).`
+      : `Drafts folder: ${r.drafts_folder}.`;
+    setToast('credToast', `Gmail IMAP OK for ${r.address} — ${extra}`);
+    await loadCredentialsStatus();
+    loadConfig();
+  } catch (e) {
+    setToast('credToast', 'Gmail test failed: ' + e.message, true);
+  }
+}
+
+function renderLearnedGithubProjects() {
+  const box = document.getElementById('ghLearnedList');
+  if (!box) return;
+  const projs = currentProfile.github_projects || [];
+  if (!projs.length) {
+    box.innerHTML = '<div class="sub">No GitHub repositories imported yet. Load repos above to teach the agent your real stack.</div>';
+    return;
+  }
+  box.innerHTML = projs.map(p => `
+    <div style="padding:7px 0; border-bottom:1px solid var(--border); font-size:0.82rem; overflow-wrap:anywhere;">
+      <div><strong><a href="${esc(p.url || '#')}" target="_blank">${esc(p.title || '')}</a></strong>
+      ${p.stack ? `<span class="badge blue wrap" style="margin-left:4px;">${esc(p.stack)}</span>` : ''}</div>
+      ${(p.bullets || []).slice(0, 2).map(b => `<div class="sub" style="margin-top:2px;">&bull; ${esc(b)}</div>`).join('')}
+    </div>
+  `).join('');
+}
+
+let fetchedGhRepos = [];
+async function fetchGithubRepos() {
+  const gh = document.getElementById('ghUsername').value.trim();
+  const list = document.getElementById('ghRepoList');
+  const actions = document.getElementById('ghRepoActions');
+  if (!gh) { setToast('ghToast', 'Enter a GitHub username or profile URL first.', true); return; }
+  setToast('ghToast', 'Loading repositories from GitHub…');
+  list.innerHTML = '';
+  try {
+    const r = await api('/api/github/repos', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ github: gh, include_forks: document.getElementById('ghIncludeForks').checked }),
+    });
+    fetchedGhRepos = r.repos || [];
+    const preSelected = new Set((r.selected || []).map(s => String(s).toLowerCase()));
+    if (!fetchedGhRepos.length) {
+      actions.style.display = 'none';
+      setToast('ghToast', `No accessible repositories found for @${r.username}.`);
+      return;
+    }
+    actions.style.display = 'flex';
+    list.innerHTML = fetchedGhRepos.map((repo, idx) => {
+      const checked = preSelected.size ? preSelected.has(repo.name.toLowerCase()) : idx < 4;
+      const badgePriv = repo.private ? '<span class="badge amber">Private</span>' : '';
+      const badgeLang = repo.language ? `<span class="badge blue">${esc(repo.language)}</span>` : '';
+      const stars = repo.stargazers_count ? `<span class="badge">${repo.stargazers_count} stars</span>` : '';
+      return `
+        <label style="display:flex; align-items:flex-start; gap:8px; padding:7px 4px; border-bottom:1px solid var(--border); cursor:pointer; font-weight:normal; margin:0;">
+          <input type="checkbox" class="gh-repo-chk" value="${esc(repo.name)}" ${checked ? 'checked' : ''} style="width:15px; height:15px; margin-top:3px;" />
+          <div style="min-width:0; flex:1;">
+            <div><strong>${esc(repo.name)}</strong> ${badgePriv} ${badgeLang} ${stars}</div>
+            <div class="sub">${esc(repo.description || 'No description (will inspect README)')}</div>
+          </div>
+        </label>
+      `;
+    }).join('');
+    const privCount = fetchedGhRepos.filter(x => x.private).length;
+    const privNote = r.private_repos_loaded
+      ? ` (${privCount} private included)`
+      : (r.private_error ? ` (private skipped: ${r.private_error})` : '');
+    setToast('ghToast', `Found ${fetchedGhRepos.length} repositories for @${r.username}${privNote}. Select repositories and click "Learn Chosen Repos".`);
+  } catch (e) {
+    actions.style.display = 'none';
+    setToast('ghToast', 'Error: ' + e.message, true);
+  }
+}
+
+function toggleAllGithubRepos(selectTop) {
+  const boxes = Array.from(document.querySelectorAll('.gh-repo-chk'));
+  boxes.forEach((b, i) => { b.checked = selectTop ? i < 5 : false; });
+}
+
+async function importGithubRepos() {
+  const chosen = Array.from(document.querySelectorAll('.gh-repo-chk:checked')).map(b => b.value);
+  if (!chosen.length) { setToast('ghToast', 'Select at least one repository first.', true); return; }
+  setToast('ghToast', `Reading READMEs & stacks for ${chosen.length} repo(s)…`);
+  try {
+    const r = await api('/api/github/import', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        github: document.getElementById('ghUsername').value.trim(),
+        selected_repos: chosen,
+        use_llm: document.getElementById('ghUseLlm').checked,
+        include_forks: document.getElementById('ghIncludeForks').checked,
+        model: document.getElementById('structModel').value,
+        writer_model: document.getElementById('writerModel').value,
+        model_mode: document.getElementById('modelMode').value,
+        provider: (document.getElementById('llmProvider') || {}).value || '',
+      }),
+    });
+    currentProfile = r.profile || currentProfile;
+    renderLearnedGithubProjects();
+    setToast('ghToast', `Learned ${r.imported_count} GitHub repo(s) for @${r.username} (added skills: ${(r.skills_added || []).slice(0, 6).join(', ') || 'none new'}).`);
+    loadConfig();
+  } catch (e) {
+    setToast('ghToast', 'Error: ' + e.message, true);
+  }
+}
+
+async function uploadDoc() {
+  const f = document.getElementById('docFile').files[0];
+  if (!f) { setToast('docToast', 'Select a file first.', true); return; }
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const b64 = String(reader.result).split(',')[1];
+    try {
+      const r = await api('/api/upload', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          filename: f.name,
+          content_base64: b64,
+          role: document.getElementById('docRole').value,
+          description: document.getElementById('docDesc').value,
+        }),
+      });
+      setToast('docToast', `Uploaded ${r.document.filename} (${r.document.extracted_chars} chars extracted).`);
+      loadDocuments();
+    } catch (e) {
+      setToast('docToast', 'Error: ' + e.message, true);
+    }
+  };
+  reader.readAsDataURL(f);
+}
+
+async function deleteDoc(id) {
+  await api('/api/delete-doc', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id }) });
+  loadDocuments();
+}
+
+async function analyzeDocs() {
+  setToast('docToast', 'Analyzing uploaded documents with AI…');
+  try {
+    const r = await api('/api/analyze', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        provider: (document.getElementById('llmProvider') || {}).value || '',
+        model: document.getElementById('structModel').value,
+        model_mode: document.getElementById('modelMode').value,
+      }),
+    });
+    setToast('docToast', `Profile updated using ${r.model_used} (${(r.profile.skills || []).length} skills).`);
+  } catch (e) {
+    setToast('docToast', 'Error: ' + e.message, true);
+  }
+}
+
+let cvBlueprints = [];
+let activeCvBlueprint = 'jakes_resume';
+let currentLiveBpData = null;
+let currentBpView = 'rendered';
+let modalShowTex = false;
+
+function scaleBpFrame() {
+  const wrap = document.getElementById('bpRenderedWrap');
+  const frm = document.getElementById('bpLiveFrame');
+  if (!wrap || !frm) return;
+  const w = wrap.clientWidth;
+  if (w > 40) {
+    const sc = Math.min(1, w / 790);
+    frm.style.transform = `scale(${sc})`;
+    wrap.style.height = Math.round(Math.max(200, Math.min(340, 560 * sc))) + 'px';
+  }
+}
+window.addEventListener('resize', scaleBpFrame);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeBpModal();
+});
+
+async function loadLiveBlueprintPreview(bid) {
+  try {
+    const r = await api('/api/cv-blueprint/live?blueprint=' + encodeURIComponent(bid || activeCvBlueprint));
+    currentLiveBpData = r;
+    const sb = document.getElementById('bpSourceBadge');
+    if (sb) {
+      sb.textContent = r.sample_fallback ? 'Sample Profile' : 'Your Profile';
+      sb.className = 'badge ' + (r.sample_fallback ? 'amber' : 'green');
+    }
+    const frm = document.getElementById('bpLiveFrame');
+    if (frm) frm.srcdoc = r.html || '';
+    const mFrm = document.getElementById('bpModalFrame');
+    if (mFrm) mFrm.srcdoc = r.html || '';
+    const texEl = document.getElementById('bpTexCode');
+    if (texEl) texEl.textContent = r.tex || '';
+    const mTex = document.getElementById('bpModalTex');
+    if (mTex) mTex.textContent = r.tex || '';
+    const mSub = document.getElementById('bpModalSub');
+    if (mSub && r.meta) {
+      mSub.textContent = `${r.meta.name} (${r.meta.tag}) — ${r.meta.best_for}`;
+    }
+    scaleBpFrame();
+  } catch (e) {}
+}
+
+function toggleBpLiveBody() {
+  const b = document.getElementById('bpLiveBody');
+  const btn = document.getElementById('bpCollapseBtn');
+  if (!b || !btn) return;
+  const hidden = b.style.display === 'none';
+  b.style.display = hidden ? 'block' : 'none';
+  btn.textContent = hidden ? 'Hide' : 'Show';
+  if (hidden) scaleBpFrame();
+}
+
+function copyBpTex() {
+  const txt = (document.getElementById('bpTexCode') || {}).textContent || '';
+  if (navigator.clipboard && txt) {
+    navigator.clipboard.writeText(txt).then(() => setToast('docToast', 'Copied LaTeX .tex source to clipboard.')).catch(() => {});
+  }
+}
+
+async function switchBpView(view) {
+  currentBpView = view || 'rendered';
+  const body = document.getElementById('bpLiveBody');
+  const btn = document.getElementById('bpCollapseBtn');
+  if (body && body.style.display === 'none') {
+    body.style.display = 'block';
+    if (btn) btn.textContent = 'Hide';
+  }
+  const map = { rendered: 'bpTabRendered', tex: 'bpTabTex', pdf: 'bpTabPdf' };
+  Object.entries(map).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('filter-active', k === currentBpView);
+  });
+  document.getElementById('bpRenderedWrap').style.display = currentBpView === 'rendered' ? 'block' : 'none';
+  document.getElementById('bpTexWrap').style.display = currentBpView === 'tex' ? 'block' : 'none';
+  document.getElementById('bpPdfWrap').style.display = currentBpView === 'pdf' ? 'block' : 'none';
+  if (currentBpView === 'rendered') {
+    scaleBpFrame();
+  } else if (currentBpView === 'pdf') {
+    const st = document.getElementById('bpPdfStatus');
+    const emb = document.getElementById('bpPdfEmbed');
+    if (st) st.textContent = `Compiling ${activeCvBlueprint} PDF…`;
+    try {
+      const r = await api('/api/cv-blueprint/preview', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ blueprint: activeCvBlueprint, save: true }),
+      });
+      if (st) st.innerHTML = `<span class="badge green">${esc(r.compile_engine || 'pdf')}</span> <a href="${esc(r.url)}" target="_blank">${esc(r.filename)}</a>`;
+      if (emb && r.url) emb.src = r.url;
+      loadDocuments();
+    } catch (e) {
+      if (st) st.textContent = 'Compile error: ' + e.message;
+    }
+  }
+}
+
+function renderBpModalTabs() {
+  const tabs = document.getElementById('bpModalTabs');
+  if (!tabs) return;
+  tabs.innerHTML = cvBlueprints.map(b => `
+    <button type="button" class="btn sm ${b.id === activeCvBlueprint ? 'filter-active' : ''}"
+      onclick="selectCvBlueprint('${esc(b.id)}')">${esc(b.name)}</button>
+  `).join('');
+}
+
+function openBpModal() {
+  renderBpModalTabs();
+  const modal = document.getElementById('bpReviewModal');
+  if (modal) modal.classList.add('open');
+  loadLiveBlueprintPreview(activeCvBlueprint);
+}
+
+function closeBpModal() {
+  const modal = document.getElementById('bpReviewModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function toggleModalTex() {
+  modalShowTex = !modalShowTex;
+  const f = document.getElementById('bpModalFrame');
+  const t = document.getElementById('bpModalTex');
+  const b = document.getElementById('bpModalToggleTexBtn');
+  if (f) f.style.display = modalShowTex ? 'none' : 'block';
+  if (t) t.style.display = modalShowTex ? 'block' : 'none';
+  if (b) b.textContent = modalShowTex ? 'View Rendered CV' : 'View .tex';
+}
+
+function _bpThumbHtml(b) {
+  const id = b.id || '';
+  const align = b.header_align === 'center' ? 'align-items:center;' : '';
+  const nameCol = b.accent || '#111827';
+  const barStyle = id === 'sb2nov'
+    ? 'background:#e2e8f0; border-left:2.5px solid #334155; height:5px;'
+    : `border-bottom:1.5px solid ${nameCol}; height:3px;`;
+  const eduFirst = b.edu_first
+    ? '<div style="height:4px; background:#cbd5e1; width:65%; margin-top:2px;"></div>'
+    : '';
+  return `
+    <div class="bp-thumb" aria-hidden="true">
+      <div style="display:flex; flex-direction:column; gap:2px; ${align} margin-bottom:1px;">
+        <div style="height:4.5px; width:60%; background:${nameCol}; border-radius:1px;"></div>
+        <div style="height:2px; width:78%; background:#64748b;"></div>
+      </div>
+      <div style="${barStyle} width:100%;"></div>
+      ${eduFirst}
+      <div style="height:2.5px; width:94%; background:#94a3b8; margin-top:1.5px;"></div>
+      <div style="height:2.5px; width:82%; background:#cbd5e1;"></div>
+      <div style="${barStyle} width:100%; margin-top:2px;"></div>
+      <div style="height:2.5px; width:90%; background:#94a3b8; margin-top:1.5px;"></div>
+      <div style="height:2.5px; width:74%; background:#cbd5e1;"></div>
+      <div style="${barStyle} width:100%; margin-top:2px;"></div>
+      <div style="height:2.5px; width:84%; background:#94a3b8; margin-top:1.5px;"></div>
+    </div>
+  `;
+}
+
+function renderCvBlueprintPicker(latexInfo) {
+  const badge = document.getElementById('latexEngineBadge');
+  if (badge && latexInfo) {
+    badge.textContent = latexInfo.installed
+      ? `LaTeX: ${latexInfo.name}`
+      : 'LaTeX (.tex + HTML PDF)';
+    badge.className = 'badge ' + (latexInfo.installed ? 'green' : 'blue');
+  }
+  const grid = document.getElementById('cvBlueprintGrid');
+  if (grid) {
+    grid.innerHTML = cvBlueprints.map(b => `
+      <button type="button" class="bp-card ${b.id === activeCvBlueprint ? 'active' : ''}"
+        role="radio" aria-checked="${b.id === activeCvBlueprint ? 'true' : 'false'}"
+        data-bp="${esc(b.id)}" onclick="selectCvBlueprint('${esc(b.id)}')">
+        ${_bpThumbHtml(b)}
+        <div class="bp-name">${esc(b.name)}</div>
+        <div class="bp-tag">${esc(b.tag)}</div>
+      </button>
+    `).join('');
+  }
+  const sel = document.getElementById('missionCvBlueprint');
+  if (sel) {
+    sel.innerHTML = cvBlueprints.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.tag)})</option>`).join('');
+    sel.value = activeCvBlueprint;
+  }
+  const desc = document.getElementById('cvBlueprintDesc');
+  const cur = cvBlueprints.find(b => b.id === activeCvBlueprint);
+  if (desc && cur) {
+    desc.textContent = `${cur.name}: ${cur.best_for}`;
+  }
+  renderBpModalTabs();
+}
+
+async function selectCvBlueprint(bid) {
+  activeCvBlueprint = bid || 'jakes_resume';
+  renderCvBlueprintPicker();
+  loadLiveBlueprintPreview(activeCvBlueprint);
+  if (currentBpView === 'pdf') switchBpView('pdf');
+  try {
+    await api('/api/cv-blueprint', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ blueprint: activeCvBlueprint }),
+    });
+  } catch (e) {}
+}
+
+async function previewCvBlueprint() {
+  const resEl = document.getElementById('studioResult');
+  resEl.textContent = `Rendering "${activeCvBlueprint}" CV blueprint (.tex + .pdf)…`;
+  try {
+    const r = await api('/api/cv-blueprint/preview', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ blueprint: activeCvBlueprint, save: true }),
+    });
+    resEl.innerHTML = `
+      <div class="row" style="gap:6px;">
+        <span class="badge blue">${esc(r.blueprint)}</span>
+        <span class="badge green">${esc(r.compile_engine || 'pdf')}</span>
+        <span class="badge">${r.pages} page(s)</span>
+      </div>
+      <div style="margin-top:6px;">
+        PDF: <a href="${esc(r.url)}" target="_blank"><strong>${esc(r.filename)}</strong></a>
+        ${r.tex_url ? ` &middot; Source: <a href="${esc(r.tex_url)}" target="_blank"><strong>${esc(r.tex_filename)}</strong></a>` : ''}
+      </div>
+    `;
+    loadDocuments();
+  } catch (e) {
+    resEl.textContent = 'Error: ' + e.message;
+  }
+}
+
+async function studioTailorCv() {
+  document.getElementById('studioResult').textContent = 'Extracting JD keywords, tailoring bullets & building LaTeX CV…';
+  try {
+    const r = await api('/api/tailor-cv', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        company: document.getElementById('studioCompany').value || 'TargetCompany',
+        role_title: document.getElementById('studioRole').value || 'Software Engineer',
+        jd_text: document.getElementById('studioJd').value,
+        cv_blueprint: activeCvBlueprint,
+        provider: (document.getElementById('llmProvider') || {}).value || '',
+        model_mode: document.getElementById('modelMode').value,
+        model: document.getElementById('structModel').value,
+        writer_model: document.getElementById('writerModel').value,
+      }),
+    });
+    document.getElementById('studioResult').innerHTML = `
+      <div class="row" style="gap:6px;"><span class="badge green">ATS Match: ${Math.round(r.ats_score_pct)}%</span>
+      <span class="badge blue">Humanize: ${r.humanize_score}/100</span>
+      <span class="badge">${esc(r.blueprint || activeCvBlueprint)} | ${esc(r.compile_engine || 'pdf')}</span>
+      <span class="badge">${r.pages} page(s) | ${r.parseable ? 'pypdf OK' : 'check text'}</span></div>
+      <div style="margin-top:6px;">PDF: <a href="${esc(r.url)}" target="_blank"><strong>${esc(r.filename)}</strong></a>
+      ${r.tex_url ? ` &middot; LaTeX: <a href="${esc(r.tex_url)}" target="_blank"><strong>${esc(r.tex_filename)}</strong></a>` : ''}</div>
+      <div class="sub">Verified JD Matches: ${esc((r.verified_matches || []).join(', ') || 'None')}</div>
+      <div class="sub">Gaps Not Fabricated: ${esc((r.missing_gaps || []).join(', ') || 'None')}</div>
+    `;
+    loadDocuments();
+  } catch (e) {
+    document.getElementById('studioResult').textContent = 'Error: ' + e.message;
+  }
+}
+
+async function studioCoverLetter() {
+  document.getElementById('studioResult').textContent = 'Writing humanized cover letter PDF…';
+  try {
+    const r = await api('/api/cover-letter', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        company: document.getElementById('studioCompany').value || 'TargetCompany',
+        role_title: document.getElementById('studioRole').value || 'Software Engineer',
+        jd_text: document.getElementById('studioJd').value,
+        provider: (document.getElementById('llmProvider') || {}).value || '',
+        model_mode: document.getElementById('modelMode').value,
+        model: document.getElementById('structModel').value,
+        writer_model: document.getElementById('writerModel').value,
+      }),
+    });
+    document.getElementById('studioResult').innerHTML = `
+      <div><span class="badge green">Humanize: ${r.humanize_score}/100</span></div>
+      <div style="margin-top:6px;">PDF: <a href="${esc(r.url)}" target="_blank"><strong>${esc(r.filename)}</strong></a></div>
+    `;
+    loadDocuments();
+  } catch (e) {
+    document.getElementById('studioResult').textContent = 'Error: ' + e.message;
+  }
+}
+
+async function checkHumanize(doRewrite) {
+  const txt = document.getElementById('humText').value;
+  document.getElementById('humResult').textContent = doRewrite ? 'Rewriting flagged AI tells…' : 'Auditing…';
+  try {
+    const r = await api('/api/humanize/check', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        text: txt,
+        kind: 'email',
+        rewrite: doRewrite,
+        provider: (document.getElementById('llmProvider') || {}).value || '',
+        model_mode: document.getElementById('modelMode').value,
+        model: document.getElementById('structModel').value,
+        writer_model: document.getElementById('writerModel').value,
+      }),
+    });
+    if (doRewrite && r.text) document.getElementById('humText').value = r.text;
+    const issues = (r.issues || []).map(i => `<li>[${esc(i.severity)}] ${esc(i.rule)} (${esc(i.match)})</li>`).join('');
+    document.getElementById('humResult').innerHTML = `
+      <span class="badge ${r.ok ? 'green' : 'amber'}">Humanize Score: ${r.score}/100 (${r.ok ? 'Clean' : 'Needs Polish'})</span>
+      ${issues ? `<ul style="margin:6px 0 0 18px;">${issues}</ul>` : '<div class="sub" style="margin-top:4px;">Zero AI tells or factual contradictions detected.</div>'}
+    `;
+  } catch (e) {
+    document.getElementById('humResult').textContent = 'Error: ' + e.message;
+  }
+}
+
+['structModel', 'writerModel', 'modelMode'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('change', updateModelSummary);
+});
+
+if (location.hash && location.hash.length > 1) {
+  activateTab(location.hash.slice(1), false);
+}
+syncRunModeUi();
+updateSourcesCount();
+updateModelSummary();
+loadConfig();
+pollStatus();
+setInterval(pollStatus, 2500);
+</script>
+</body>
+</html>
